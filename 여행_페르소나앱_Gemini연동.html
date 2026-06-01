@@ -1,0 +1,2570 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>여행 MBTI — 나만의 여행 스타일 찾기</title>
+  <script>
+    /* ── Supabase Edge Function 설정 (Gemini API 키 서버 보관용) ── */
+    window.__SUPABASE_URL__ = "https://lyyhjbsjhdtpjxxumvky.supabase.co";
+    window.__SUPABASE_ANON__ = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx5eWhqYnNqaGR0cGp4eHVtdmt5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY5ODM1NDYsImV4cCI6MjA5MjU1OTU0Nn0.r9qjqnr_QcapkE2Dsg6U_ATQEKWTQgx9MoycpBxz8I4";
+  </script>
+  <script>
+    /* ── 개발용 CDN 경고 억제 ── */
+    (function() {
+      const _warn = console.warn.bind(console);
+      console.warn = function(...args) {
+        const msg = typeof args[0] === 'string' ? args[0] : '';
+        if (msg.includes('cdn.tailwindcss.com') || msg.includes('in-browser Babel')) return;
+        _warn(...args);
+      };
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/react@18/umd/react.development.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@babel/standalone/babel.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.0/css/all.min.css">
+  <style>
+    * { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+
+    #bg-layer {
+      position: fixed; inset: 0; z-index: 0;
+      transition: background 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+      pointer-events: none;
+    }
+    #app-root { position: relative; z-index: 1; }
+
+    @keyframes slideInUp {
+      from { opacity: 0; transform: translateY(44px) scale(0.96); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulseGlow {
+      0%,100% { box-shadow: 0 0 0 0 rgba(99,102,241,.25); }
+      50%      { box-shadow: 0 0 0 14px rgba(99,102,241,0); }
+    }
+    @keyframes shimmer {
+      0%   { background-position: -200% 0; }
+      100% { background-position:  200% 0; }
+    }
+    @keyframes floatY {
+      0%,100% { transform: translateY(0); }
+      50%     { transform: translateY(-10px); }
+    }
+    @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes hashIn {
+      from { opacity: 0; transform: translateY(-16px) scale(0.88); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes bounceIn {
+      0%  { opacity: 0; transform: scale(.5); }
+      60% { transform: scale(1.15); }
+      100%{ opacity: 1; transform: scale(1); }
+    }
+    @keyframes popIn {
+      0%  { opacity: 0; transform: scale(.7) rotate(-4deg); }
+      70% { transform: scale(1.06) rotate(1deg); }
+      100%{ opacity: 1; transform: scale(1) rotate(0); }
+    }
+    @keyframes mapPop {
+      0%  { opacity: 0; transform: scale(.8) translateY(8px); }
+      100%{ opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .card-enter  { animation: slideInUp .52s cubic-bezier(.22,1,.36,1) both; }
+    .fade-in     { animation: fadeIn .55s ease both; }
+    .float-anim  { animation: floatY 3.2s ease-in-out infinite; }
+    .spin-slow   { animation: spinSlow 22s linear infinite; }
+    .bounce-in   { animation: bounceIn .55s cubic-bezier(.22,1,.36,1) both; }
+    .pop-in      { animation: popIn .45s cubic-bezier(.22,1,.36,1) both; }
+    .map-pop     { animation: mapPop .3s cubic-bezier(.22,1,.36,1) both; }
+    .spin        { animation: spin .8s linear infinite; }
+
+    .progress-fill {
+      background: linear-gradient(90deg, #6366f1, #8b5cf6, #a78bfa);
+      background-size: 200% 100%;
+      animation: shimmer 2s linear infinite;
+      transition: width .65s cubic-bezier(.22,1,.36,1);
+    }
+
+    .option-btn {
+      transition: all .22s cubic-bezier(.22,1,.36,1);
+      border: 2.5px solid rgba(255,255,255,.65);
+      background: rgba(255,255,255,.72);
+      backdrop-filter: blur(16px);
+    }
+    .option-btn:hover {
+      border-color: #6366f1;
+      background: rgba(238,242,255,.95);
+      transform: translateY(-3px);
+      box-shadow: 0 6px 24px rgba(99,102,241,.18);
+    }
+    .option-btn.selected {
+      border-color: transparent;
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      color: white;
+      transform: translateY(-3px);
+      box-shadow: 0 6px 28px rgba(99,102,241,.38);
+      animation: pulseGlow .55s ease;
+    }
+    .option-btn.selected .opt-desc { color: rgba(255,255,255,.75); }
+    .option-btn.selected .opt-tag  { background: rgba(255,255,255,.22); color: #fff; }
+
+    /* Persona card gradients */
+    .persona-card-romantic { background: linear-gradient(135deg,#831843 0%,#9d174d 45%,#be185d 100%); }
+    .persona-card-explorer { background: linear-gradient(135deg,#064e3b 0%,#065f46 45%,#047857 100%); }
+    .persona-card-healer   { background: linear-gradient(135deg,#1e3a5f 0%,#1e40af 45%,#2563eb 100%); }
+    .persona-card-culture  { background: linear-gradient(135deg,#78350f 0%,#92400e 45%,#b45309 100%); }
+    .persona-card-social   { background: linear-gradient(135deg,#4c1d95 0%,#6d28d9 45%,#7c3aed 100%); }
+    .persona-card-budget   { background: linear-gradient(135deg,#134e4a 0%,#115e59 45%,#0f766e 100%); }
+
+    .glass-card {
+      background: rgba(255,255,255,.72);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255,255,255,.88);
+    }
+
+    /* Timeline */
+    .timeline-item { position: relative; }
+    .timeline-item::before {
+      content:''; position:absolute; left:19px; top:42px; bottom:-8px;
+      width:2px;
+      background: linear-gradient(180deg,#6366f1 0%,transparent 100%);
+    }
+    .timeline-item:last-child::before { display:none; }
+
+    /* Place link row */
+    .place-row {
+      display: flex; align-items: center; gap: 6px;
+      margin-top: 4px;
+    }
+    .place-name {
+      font-size: 12px; color: #6b7280;
+      flex: 1; min-width: 0;
+    }
+
+    /* Map buttons */
+    .map-btn {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 4px 9px; border-radius: 9px;
+      font-size: 10px; font-weight: 800;
+      text-decoration: none;
+      transition: all .2s cubic-bezier(.22,1,.36,1);
+      flex-shrink: 0;
+      white-space: nowrap;
+      letter-spacing: .01em;
+      cursor: pointer;
+    }
+    .map-btn:hover {
+      transform: translateY(-2px) scale(1.06);
+      filter: brightness(1.08);
+      box-shadow: 0 4px 12px rgba(0,0,0,.18);
+    }
+    .map-btn:active { transform: translateY(0) scale(0.98); }
+    .map-btn-naver {
+      background: linear-gradient(135deg,#03c75a,#02a74d);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(3,199,90,.25);
+    }
+    .map-btn-kakao {
+      background: linear-gradient(135deg,#fee500,#f5d800);
+      color: #3a1d00;
+      box-shadow: 0 2px 6px rgba(254,229,0,.3);
+    }
+
+    .hashtag-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 6px 14px; border-radius: 999px;
+      font-size: 13px; font-weight: 700;
+      backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(255,255,255,.35);
+      background: rgba(255,255,255,.18);
+      color: #fff;
+      animation: hashIn .5s cubic-bezier(.22,1,.36,1) both;
+    }
+    .stat-badge {
+      background: rgba(255,255,255,.16);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,.28);
+    }
+    .tag {
+      font-size: 11px; font-weight: 700;
+      padding: 3px 10px; border-radius: 999px;
+      letter-spacing: .03em;
+    }
+    .dl-btn {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 14px 20px; border-radius: 16px;
+      font-weight: 700; font-size: 14px;
+      transition: all .22s cubic-bezier(.22,1,.36,1);
+      cursor: pointer; border: none;
+    }
+    .dl-btn:hover { transform: translateY(-2px); }
+    .dl-btn:active { transform: translateY(0); }
+    .loc-select {
+      appearance: none;
+      background: rgba(255,255,255,.82);
+      border: 2px solid rgba(255,255,255,.7);
+      backdrop-filter: blur(12px);
+      border-radius: 14px;
+      padding: 11px 36px 11px 14px;
+      font-size: 14px; font-weight: 600;
+      color: #374151;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236366f1' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      cursor: pointer;
+      transition: border-color .2s;
+      width: 100%;
+    }
+    .loc-select:focus { outline: none; border-color: #6366f1; }
+    .region-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(99,102,241,.12); color: #6366f1;
+      font-size: 12px; font-weight: 700;
+      padding: 4px 12px; border-radius: 999px;
+      border: 1.5px solid rgba(99,102,241,.2);
+    }
+    ::-webkit-scrollbar { width:6px; }
+    ::-webkit-scrollbar-track { background:transparent; }
+    ::-webkit-scrollbar-thumb { background:#c7d2fe; border-radius:3px; }
+  </style>
+  <script>
+    tailwind.config = {
+      theme: { extend: { colors: {
+        indigo: { 50:'#eef2ff',100:'#e0e7ff',500:'#6366f1',600:'#4f46e5',700:'#4338ca' }
+      }}}
+    };
+  </script>
+</head>
+<body class="min-h-screen">
+  <div id="bg-layer"></div>
+  <div id="app-root"><div id="root"></div></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef, useCallback, useMemo } = React;
+
+    /* ═══════════════ MOOD BG ═══════════════ */
+    const MOOD_COLORS = {
+      "1-a":{ bg:"linear-gradient(135deg,#fff1f2 0%,#ffe4e6 50%,#fecdd3 100%)" },
+      "1-b":{ bg:"linear-gradient(135deg,#ecfdf5 0%,#d1fae5 50%,#a7f3d0 100%)" },
+      "1-c":{ bg:"linear-gradient(135deg,#eff6ff 0%,#dbeafe 50%,#bfdbfe 100%)" },
+      "1-d":{ bg:"linear-gradient(135deg,#fffbeb 0%,#fef3c7 50%,#fde68a 100%)" },
+      "2-a":{ bg:"linear-gradient(135deg,#f5f3ff 0%,#ede9fe 50%,#ddd6fe 100%)" },
+      "2-b":{ bg:"linear-gradient(135deg,#fff1f2 0%,#fce7f3 50%,#fbcfe8 100%)" },
+      "2-c":{ bg:"linear-gradient(135deg,#fff7ed 0%,#fed7aa 50%,#fdba74 100%)" },
+      "2-d":{ bg:"linear-gradient(135deg,#ecfdf5 0%,#bbf7d0 50%,#86efac 100%)" },
+      "3-a":{ bg:"linear-gradient(135deg,#f0fdf4 0%,#dcfce7 50%,#bbf7d0 100%)" },
+      "3-b":{ bg:"linear-gradient(135deg,#fffbeb 0%,#fef9c3 50%,#fef08a 100%)" },
+      "3-c":{ bg:"linear-gradient(135deg,#fff7ed 0%,#ffedd5 50%,#fed7aa 100%)" },
+      "3-d":{ bg:"linear-gradient(135deg,#fdf4ff 0%,#fae8ff 50%,#f5d0fe 100%)" },
+      "4-a":{ bg:"linear-gradient(135deg,#f0fdf4 0%,#dcfce7 50%,#bbf7d0 100%)" },
+      "4-b":{ bg:"linear-gradient(135deg,#fff7ed 0%,#fef3c7 50%,#fde68a 100%)" },
+      "4-c":{ bg:"linear-gradient(135deg,#f0f9ff 0%,#e0f2fe 50%,#bae6fd 100%)" },
+      "4-d":{ bg:"linear-gradient(135deg,#fdf4ff 0%,#ede9fe 50%,#ddd6fe 100%)" },
+      "5-a":{ bg:"linear-gradient(135deg,#eef2ff 0%,#e0e7ff 50%,#c7d2fe 100%)" },
+      "5-b":{ bg:"linear-gradient(135deg,#f0fdfa 0%,#ccfbf1 50%,#99f6e4 100%)" },
+      "5-c":{ bg:"linear-gradient(135deg,#fff1f2 0%,#ffe4e6 50%,#fda4af 100%)" },
+      "5-d":{ bg:"linear-gradient(135deg,#fffbeb 0%,#fef3c7 50%,#fde68a 100%)" },
+      "6-a":{ bg:"linear-gradient(135deg,#fffbeb 0%,#fef9c3 50%,#fef08a 100%)" },
+      "6-b":{ bg:"linear-gradient(135deg,#fff7ed 0%,#ffedd5 50%,#fed7aa 100%)" },
+      "6-c":{ bg:"linear-gradient(135deg,#1e1b4b 0%,#312e81 50%,#4c1d95 100%)" },
+      "6-d":{ bg:"linear-gradient(135deg,#ecfdf5 0%,#d1fae5 50%,#6ee7b7 100%)" },
+      "default":{ bg:"linear-gradient(135deg,#f0f0fe 0%,#faf5ff 50%,#f8f7f4 100%)" },
+    };
+    function setBg(g){ const e=document.getElementById("bg-layer"); if(e) e.style.background=g; }
+
+    /* ═══════════════ REGION DATA ═══════════════ */
+    const REGIONS = {
+      "서울특별시":["강남구","강동구","강북구","강서구","관악구","광진구","구로구","금천구","노원구","도봉구","동대문구","동작구","마포구","서대문구","서초구","성동구","성북구","송파구","양천구","영등포구","용산구","은평구","종로구","중구","중랑구"],
+      "부산광역시":["강서구","금정구","기장군","남구","동구","동래구","부산진구","북구","사상구","사하구","서구","수영구","연제구","영도구","중구","해운대구"],
+      "대구광역시":["남구","달서구","달성군","동구","북구","서구","수성구","중구","군위군"],
+      "인천광역시":["강화군","계양구","남동구","동구","미추홀구","부평구","서구","연수구","옹진군","중구"],
+      "광주광역시":["광산구","남구","동구","북구","서구"],
+      "대전광역시":["대덕구","동구","서구","유성구","중구"],
+      "울산광역시":["남구","동구","북구","울주군","중구"],
+      "세종특별자치시":["세종시"],
+      "경기도":["가평군","고양시","과천시","광명시","광주시","구리시","군포시","김포시","남양주시","동두천시","부천시","성남시","수원시","시흥시","안산시","안성시","안양시","양주시","양평군","여주시","연천군","오산시","용인시","의왕시","의정부시","이천시","파주시","평택시","포천시","하남시","화성시"],
+      "강원특별자치도":["강릉시","고성군","동해시","삼척시","속초시","양구군","양양군","영월군","원주시","인제군","정선군","철원군","춘천시","태백시","평창군","홍천군","화천군","횡성군"],
+      "충청북도":["괴산군","단양군","보은군","영동군","옥천군","음성군","제천시","증평군","진천군","청주시","충주시"],
+      "충청남도":["계룡시","공주시","금산군","논산시","당진시","보령시","부여군","서산시","서천군","아산시","예산군","청양군","태안군","홍성군","천안시"],
+      "전북특별자치도":["고창군","군산시","김제시","남원시","무주군","부안군","순창군","완주군","익산시","임실군","장수군","전주시","정읍시","진안군"],
+      "전라남도":["강진군","고흥군","곡성군","광양시","구례군","나주시","담양군","목포시","무안군","보성군","순천시","신안군","여수시","영광군","영암군","완도군","장성군","장흥군","진도군","함평군","해남군","화순군"],
+      "경상북도":["경산시","경주시","고령군","구미시","군위군","김천시","문경시","봉화군","상주시","성주군","안동시","영덕군","영양군","영주시","영천시","예천군","울릉군","울진군","의성군","청도군","청송군","칠곡군","포항시"],
+      "경상남도":["거제시","거창군","고성군","김해시","남해군","밀양시","사천시","산청군","양산시","의령군","진주시","창녕군","창원시","통영시","하동군","함안군","함양군","합천군"],
+      "제주특별자치도":["서귀포시","제주시"],
+    };
+
+    /* ═══════════════ REGION → ITINERARY MAPPING ═══════════════ */
+    function getRegionKey(si, gun) {
+      if (!si) return null;
+      if (si === "서울특별시") return "seoul";
+      if (si === "부산광역시") return "busan";
+      if (si === "제주특별자치도") return "jeju";
+      if (si === "대구광역시") return "daegu";
+      if (si === "대전광역시") return "daejeon";
+      if (si === "인천광역시") return "incheon";
+      if (si === "광주광역시") return "gwangju";
+      if (si === "울산광역시") return "ulsan";
+      if (si === "세종특별자치시") return "sejong";
+      if (si === "강원특별자치도") {
+        const east = ["속초시","양양군","고성군","강릉시","동해시","삼척시","정선군","태백시"];
+        if (east.includes(gun)) return "gangwon_east";
+        if (["춘천시","홍천군","철원군","화천군","인제군","양구군"].includes(gun)) return "chuncheon";
+        if (["평창군","영월군","횡성군","원주시"].includes(gun)) return "chungbuk"; // 내륙 산악
+        return "gangwon_east";
+      }
+      if (si === "경기도") {
+        if (["가평군","양평군","남양주시","구리시","하남시","광주시"].includes(gun)) return "chuncheon";
+        if (["수원시","화성시","오산시","평택시","안성시","용인시","이천시","여주시"].includes(gun)) return "gyeonggi_south";
+        if (["고양시","파주시","김포시","양주시","동두천시","연천군","포천시","의정부시"].includes(gun)) return "gyeonggi_north";
+        return null;
+      }
+      if (si === "충청남도") return "chungnam";
+      if (si === "충청북도") return "chungbuk";
+      if (si === "전북특별자치도") {
+        if (["전주시","완주군","익산시","김제시"].includes(gun)) return "jeonju";
+        if (["부안군","군산시","고창군"].includes(gun)) return "buan";
+        if (["남원시","순창군","임실군"].includes(gun)) return "jeonju";
+        return "jeonju";
+      }
+      if (si === "전라남도") {
+        if (["순천시","여수시","광양시"].includes(gun)) return "yeosu";
+        if (["담양군","나주시","화순군","곡성군","구례군"].includes(gun)) return "gwangju";
+        if (["목포시","해남군","완도군","진도군","신안군","무안군"].includes(gun)) return "yeosu";
+        return "yeosu";
+      }
+      if (si === "경상북도") {
+        if (["경주시"].includes(gun)) return "gyeongju";
+        if (["안동시","봉화군","영주시","의성군"].includes(gun)) return "andong";
+        if (["포항시","영덕군","울진군","영양군"].includes(gun)) return "gangwon_east";
+        if (["구미시","김천시","상주시","칠곡군","성주군","고령군"].includes(gun)) return "daegu";
+        return "gyeongju";
+      }
+      if (si === "경상남도") {
+        if (["통영시","거제시","남해군","사천시"].includes(gun)) return "tongyeong";
+        if (["창원시","김해시","양산시","밀양시","함안군","창녕군"].includes(gun)) return "busan";
+        if (["진주시","산청군","함양군","거창군","합천군","하동군"].includes(gun)) return "tongyeong";
+        return "busan";
+      }
+      return "seoul";
+    }
+
+    /* ═══════════════ DEEP LINK HELPERS ═══════════════ */
+    // si(시·도), gun(시·군·구), place(장소명)를 분리 수신하여 검색 정확도 향상
+    function buildMapQuery(place, si, gun) {
+      // place가 이미 지역명을 포함하는 경우(예: "서울 경복궁") 중복 방지
+      const regionPrefix = [si, gun].filter(Boolean).join(' ');
+      if (!regionPrefix) return place;
+      // place 문자열에 이미 지역명이 포함되어 있으면 그대로 사용
+      const placeNorm = place.toLowerCase();
+      const siNorm = (si || '').toLowerCase().replace(/(특별시|광역시|특별자치도|특별자치시|도)$/,'').trim();
+      const gunNorm = (gun || '').toLowerCase().replace(/(시|군|구)$/,'').trim();
+      const alreadyHasRegion = (siNorm && placeNorm.includes(siNorm)) || (gunNorm && placeNorm.includes(gunNorm));
+      return alreadyHasRegion ? place : `${regionPrefix} ${place}`;
+    }
+    function makeNaverMapUrl(place, si, gun) {
+      const q = encodeURIComponent(buildMapQuery(place, si, gun));
+      return `https://map.naver.com/v5/search/${q}`;
+    }
+    function makeKakaoMapUrl(place, si, gun) {
+      const q = encodeURIComponent(buildMapQuery(place, si, gun));
+      return `https://map.kakao.com/?q=${q}`;
+    }
+    // 카카오맵 앱 딥링크 (모바일)
+    function makeKakaoMapAppUrl(place, si, gun) {
+      const q = encodeURIComponent(buildMapQuery(place, si, gun));
+      return `kakaomap://search?q=${q}`;
+    }
+    // 네이버 지도 앱 딥링크 (모바일)
+    function makeNaverMapAppUrl(place, si, gun) {
+      const q = encodeURIComponent(buildMapQuery(place, si, gun));
+      return `nmap://search?query=${q}&appname=com.example.travelapp`;
+    }
+
+    /* ═══════════════ PLACE PATCH TABLE (구체 장소명 치환) ═══════════════ */
+    // regionKey: { "기존 place 키워드": "대체할 구체 장소명" }
+    const PLACE_PATCH = {
+      gyeonggi_south: {
+        "공원": "광교 호수공원",
+        "카페거리": "판교 카페거리",
+        "쇼핑몰": "스타필드 수원",
+        "캠핑장": "화성 궁평항 오토캠핑장",
+        "온천": "이천 스파플렉스",
+        "국립공원": "수리산 국립공원",
+        "전망대": "수원 화성 서장대",
+      },
+      chuncheon: {
+        "공원": "남이섬",
+        "카페거리": "자라섬 카페거리",
+        "캠핑장": "가평 자라섬 캠핑장",
+        "국립공원": "치악산 국립공원",
+        "온천": "홍천 비발디파크 스파",
+        "전망대": "의암호 스카이워크",
+      },
+      jeju: {
+        "공원": "한라수목원",
+        "카페거리": "애월 카페거리",
+        "전통시장": "동문재래시장",
+        "시장": "동문재래시장",
+        "국립공원": "한라산 국립공원",
+        "캠핑장": "함덕 해변 캠핑장",
+        "온천": "제주 산방산 탄산온천",
+        "전망대": "성산일출봉 전망대",
+      },
+      gangwon_east: {
+        "공원": "경포호 둘레길",
+        "카페거리": "강릉 안목 커피거리",
+        "전통시장": "주문진 수산시장",
+        "시장": "주문진 수산시장",
+        "국립공원": "설악산 국립공원",
+        "캠핑장": "양양 죽도 오토캠핑장",
+        "온천": "척산온천",
+        "전망대": "정동진 썬크루즈 전망대",
+      },
+      busan: {
+        "공원": "이기대 해안공원",
+        "카페거리": "전포 카페거리",
+        "전통시장": "국제시장",
+        "시장": "자갈치시장",
+        "국립공원": "금정산 국립공원",
+        "캠핑장": "기장 일광 오토캠핑장",
+        "온천": "허심청 온천",
+        "전망대": "황령산 전망대",
+      },
+      seoul: {
+        "공원": "서울숲",
+        "카페거리": "성수동 카페거리",
+        "전통시장": "광장시장",
+        "시장": "광장시장",
+        "국립공원": "북한산 국립공원",
+        "캠핑장": "난지 캠핑장",
+        "온천": "도곡 스파레스트",
+        "전망대": "남산 서울타워 전망대",
+      },
+      jeonju: {
+        "공원": "덕진공원",
+        "카페거리": "전주 한옥마을 카페거리",
+        "전통시장": "남부시장 야시장",
+        "시장": "남부시장 야시장",
+        "국립공원": "내장산 국립공원",
+        "캠핑장": "완주 운주 오토캠핑장",
+        "온천": "죽림온천",
+        "전망대": "전주 자만벽화마을 전망대",
+      },
+      gyeongju: {
+        "공원": "첨성대 공원",
+        "카페거리": "황리단길 카페거리",
+        "전통시장": "성동시장",
+        "시장": "성동시장",
+        "국립공원": "경주 국립공원 (토함산)",
+        "캠핑장": "경주 보문 오토캠핑장",
+        "온천": "경주 스프링돔 온천",
+        "전망대": "감포 송대말 전망대",
+      },
+      andong: {
+        "공원": "낙동강 둔치공원",
+        "카페거리": "안동 월영교 카페거리",
+        "전통시장": "안동 구시장 (찜닭골목)",
+        "시장": "안동 구시장",
+        "국립공원": "주왕산 국립공원",
+        "캠핑장": "안동호 오토캠핑장",
+        "온천": "학가산 온천",
+        "전망대": "월영교 전망대",
+      },
+      tongyeong: {
+        "공원": "이순신 공원",
+        "카페거리": "동피랑 카페거리",
+        "전통시장": "통영 중앙시장",
+        "시장": "통영 중앙시장",
+        "국립공원": "한려해상 국립공원",
+        "캠핑장": "비진도 오토캠핑장",
+        "온천": "도남 스파",
+        "전망대": "통영 케이블카 (미륵산)",
+      },
+      yeosu: {
+        "공원": "여수 해양공원",
+        "카페거리": "낭만포차 카페거리",
+        "전통시장": "여수 수산시장",
+        "시장": "여수 수산시장",
+        "국립공원": "다도해해상 국립공원",
+        "캠핑장": "여수 안포 오토캠핑장",
+        "온천": "디오션 스파",
+        "전망대": "여수 해상케이블카 전망대",
+      },
+      chungnam: {
+        "공원": "공주 금강 둔치공원",
+        "카페거리": "예산 사과 카페거리",
+        "전통시장": "공주 산성시장",
+        "시장": "공주 산성시장",
+        "국립공원": "계룡산 국립공원",
+        "캠핑장": "태안 안면도 오토캠핑장",
+        "온천": "온양온천",
+        "전망대": "보령 대천 스카이바이크 전망대",
+      },
+      chungbuk: {
+        "공원": "청풍호반",
+        "카페거리": "청남대 카페거리",
+        "전통시장": "청주 육거리종합시장",
+        "시장": "청주 육거리종합시장",
+        "국립공원": "월악산 국립공원",
+        "캠핑장": "단양 소선암 오토캠핑장",
+        "온천": "수안보 온천",
+        "전망대": "단양 만천하 스카이워크",
+      },
+      daegu: {
+        "공원": "두류공원",
+        "카페거리": "김광석 다시그리기길 카페거리",
+        "전통시장": "서문시장",
+        "시장": "서문시장",
+        "국립공원": "팔공산 국립공원",
+        "캠핑장": "팔공산 오토캠핑장",
+        "온천": "스파밸리",
+        "전망대": "앞산 전망대",
+      },
+      daejeon: {
+        "공원": "한밭수목원",
+        "카페거리": "대흥동 카페거리",
+        "전통시장": "중앙시장",
+        "시장": "중앙시장",
+        "국립공원": "계룡산 국립공원",
+        "캠핑장": "장태산 휴양림 캠핑장",
+        "온천": "유성온천",
+        "전망대": "대전 스카이로드",
+      },
+      incheon: {
+        "공원": "송도 센트럴파크",
+        "카페거리": "개항로 카페거리",
+        "전통시장": "신포국제시장",
+        "시장": "신포국제시장",
+        "국립공원": "북한산 국립공원",
+        "캠핑장": "강화 동막 오토캠핑장",
+        "온천": "강화 석모도 미네랄온천",
+        "전망대": "오두산 통일전망대",
+      },
+      gwangju: {
+        "공원": "5·18 기념공원",
+        "카페거리": "동명동 카페거리",
+        "전통시장": "양동시장",
+        "시장": "양동시장",
+        "국립공원": "무등산 국립공원",
+        "캠핑장": "담양 죽녹원 캠핑장",
+        "온천": "화순 도곡온천",
+        "전망대": "무등산 서석대 전망대",
+      },
+      ulsan: {
+        "공원": "대왕암공원",
+        "카페거리": "장생포 고래문화마을 카페거리",
+        "전통시장": "신정시장",
+        "시장": "신정시장",
+        "국립공원": "가지산 도립공원",
+        "캠핑장": "간절곶 오토캠핑장",
+        "온천": "울산 작천정 온천",
+        "전망대": "울산대교 전망대",
+      },
+      sejong: {
+        "공원": "세종호수공원",
+        "카페거리": "도담동 카페거리",
+        "전통시장": "조치원 전통시장",
+        "시장": "조치원 전통시장",
+        "국립공원": "계룡산 국립공원",
+        "캠핑장": "세종 베어트리파크 캠핑장",
+        "온천": "유성온천",
+        "전망대": "전월산 전망대",
+      },
+      gyeonggi_north: {
+        "공원": "임진각 평화누리공원",
+        "카페거리": "헤이리 예술마을 카페거리",
+        "전통시장": "파주 문산시장",
+        "시장": "파주 문산시장",
+        "국립공원": "북한산 국립공원",
+        "캠핑장": "양주 송추 오토캠핑장",
+        "온천": "포천 일동제일유황온천",
+        "전망대": "오두산 통일전망대",
+      },
+      buan: {
+        "공원": "변산 마실길 공원",
+        "카페거리": "채석강 카페거리",
+        "전통시장": "부안 상설시장",
+        "시장": "부안 상설시장",
+        "국립공원": "변산반도 국립공원",
+        "캠핑장": "격포 오토캠핑장",
+        "온천": "변산 솔섬온천",
+        "전망대": "채석강 전망대",
+      },
+    };
+
+    function applyPlacePatch(itinerary, regionKey) {
+      const patch = PLACE_PATCH[regionKey];
+      if (!patch) return itinerary;
+      // 원본 불변성 유지
+      const cloned = JSON.parse(JSON.stringify(itinerary));
+      cloned.days.forEach(day => {
+        day.schedule.forEach(item => {
+          Object.entries(patch).forEach(([keyword, specific]) => {
+            if (item.place && item.place === keyword) {
+              item.place = specific;
+            }
+          });
+        });
+      });
+      return cloned;
+    }
+
+    /* ═══════════════ ITINERARY DATABASE ═══════════════ */
+    // Each schedule item: { time, icon, activity, place, tip }
+    // 'place' is used for map deeplinks
+    const REGION_ITINERARIES = {
+
+      /* ── 서울 ── */
+      seoul: {
+        destination: "서울 2박 3일", theme: "도심 감성 + 한강 + 로컬 골목 여행",
+        days: [
+          { day:1, title:"경복궁 & 북촌 한옥마을", schedule:[
+            {time:"09:30",icon:"🏛️",activity:"경복궁·광화문 탐방",place:"경복궁",tip:"외국인 무료 입장 불가"},
+            {time:"11:30",icon:"🏡",activity:"북촌 한옥마을 골목 산책",place:"북촌 한옥마을",tip:"10시 이전·16시 이후 권장"},
+            {time:"13:00",icon:"🍜",activity:"인사동 전통 음식 점심",place:"인사동",tip:"쌈지길 내 맛집 추천"},
+            {time:"15:00",icon:"☕",activity:"삼청동 카페 거리",place:"삼청동 카페거리",tip:"갤러리·공방 밀집"},
+            {time:"18:00",icon:"🌅",activity:"낙산공원 야경 & 성벽 산책",place:"낙산공원",tip:"서울 야경 무료 명소"},
+            {time:"20:00",icon:"🍺",activity:"광장시장 야시장",place:"광장시장",tip:"빈대떡·마약김밥 필수"},
+          ]},
+          { day:2, title:"한강 & 홍대 & 이태원", schedule:[
+            {time:"09:00",icon:"🚴",activity:"여의도 한강공원 자전거",place:"여의도 한강공원",tip:"공영자전거 따릉이 1,000원"},
+            {time:"11:00",icon:"🌸",activity:"여의도 봄꽃·튤립 광장",place:"여의도 윤중로",tip:"봄 시즌 한정"},
+            {time:"13:00",icon:"🍖",activity:"마포 로컬 점심 고기집",place:"마포 아구찜골목",tip:"마포 대교 인근"},
+            {time:"15:00",icon:"🎨",activity:"홍대 걷고싶은거리 & 벽화",place:"홍대 걷고싶은거리",tip:"주말 버스킹 공연"},
+            {time:"18:00",icon:"🌍",activity:"이태원 글로벌 다이닝",place:"이태원 경리단길",tip:"세계 각국 음식 거리"},
+            {time:"20:30",icon:"🍸",activity:"한남동 루프탑 바",place:"한남동 루프탑바",tip:"한강 야경 감상"},
+          ]},
+          { day:3, title:"성수 & DDP & 남산", schedule:[
+            {time:"09:30",icon:"☕",activity:"성수동 카페 & 팝업 투어",place:"성수동 카페거리",tip:"서울 MZ 핫플"},
+            {time:"11:30",icon:"🏭",activity:"서울숲 & 갤러리아포레",place:"서울숲",tip:"사슴 자유 방목"},
+            {time:"13:30",icon:"🌮",activity:"뚝섬 브런치 & 힙한 식당",place:"뚝섬 레스토랑",tip:"성수 연무장길 추천"},
+            {time:"16:00",icon:"🏟️",activity:"동대문 DDP 야경 관람",place:"동대문디자인플라자",tip:"자하하디드 건축"},
+            {time:"18:00",icon:"🗼",activity:"N서울타워 야경",place:"남산N서울타워",tip:"케이블카 또는 등산"},
+          ]},
+        ],
+      },
+
+      /* ── 부산 ── */
+      busan: {
+        destination: "부산 해운대 2박 3일", theme: "해변 + 야경 + 로컬 감성 여행",
+        days: [
+          { day:1, title:"해운대 & 감천문화마을", schedule:[
+            {time:"11:00",icon:"🚆",activity:"KTX 부산역 도착",place:"부산역",tip:"서울 기준 2시간 30분"},
+            {time:"13:00",icon:"🐟",activity:"자갈치시장 & 씨앗호떡",place:"자갈치시장",tip:"부산 대표 수산시장"},
+            {time:"15:30",icon:"🎨",activity:"감천문화마을 골목 탐방",place:"감천문화마을",tip:"부산 마추픽추"},
+            {time:"18:00",icon:"🌅",activity:"해운대해수욕장 석양",place:"해운대해수욕장",tip:"부산 1번지"},
+            {time:"20:00",icon:"🎸",activity:"해운대 나이트라이프",place:"해운대 더웨이브",tip:"부산 야경 핫플"},
+          ]},
+          { day:2, title:"기장 해안 & 광안대교 야경", schedule:[
+            {time:"09:00",icon:"🌊",activity:"기장 해안 드라이브",place:"기장 해안도로",tip:"동해 절경"},
+            {time:"11:00",icon:"🦞",activity:"기장 대게·랍스터 점심",place:"기장 대게 식당",tip:"부산 최고 해산물 산지"},
+            {time:"14:00",icon:"🏄",activity:"송정해수욕장 서핑",place:"송정해수욕장",tip:"부산 서핑 핫플"},
+            {time:"17:00",icon:"🌆",activity:"마린시티 산책",place:"마린시티",tip:"해변 고층 빌딩 파노라마"},
+            {time:"20:00",icon:"✨",activity:"광안대교 야경",place:"광안리해변",tip:"미디어아트쇼 확인"},
+          ]},
+          { day:3, title:"남포동 & 용두산 & 귀경", schedule:[
+            {time:"09:30",icon:"🍞",activity:"부산 돼지국밥 아침",place:"부전시장 돼지국밥",tip:"부산 향토 음식"},
+            {time:"11:00",icon:"🛒",activity:"국제시장 & BIFF광장",place:"남포동 BIFF광장",tip:"최대 쇼핑 거리"},
+            {time:"14:00",icon:"🗼",activity:"용두산공원 타워 전망",place:"용두산공원",tip:"부산 시내 파노라마"},
+            {time:"16:00",icon:"☕",activity:"전포 카페거리",place:"전포 카페거리",tip:"감성 카페 1번지"},
+            {time:"18:00",icon:"🚆",activity:"KTX 귀경",place:"부산역",tip:""},
+          ]},
+        ],
+      },
+
+      /* ── 제주 ── */
+      jeju: {
+        destination: "제주 2박 3일", theme: "올레길·한라산·힐링 리조트 여행",
+        days: [
+          { day:1, title:"제주 동쪽 — 성산·우도", schedule:[
+            {time:"10:00",icon:"✈️",activity:"제주공항 도착·렌터카",place:"제주국제공항",tip:"EV 렌터카 추천"},
+            {time:"12:00",icon:"🌋",activity:"성산일출봉 등반",place:"성산일출봉",tip:"유네스코 세계유산"},
+            {time:"14:00",icon:"🐄",activity:"우도 당일 페리 투어",place:"성산항 우도페리",tip:"자전거 렌트 추천"},
+            {time:"17:00",icon:"☕",activity:"종달리 감성 카페",place:"종달리 해변카페",tip:"오션뷰 핫플"},
+            {time:"20:00",icon:"🍽️",activity:"흑돼지 & 제주 막걸리",place:"제주 흑돼지 거리",tip:"제주 필수 코스"},
+          ]},
+          { day:2, title:"제주 서쪽 — 한림·협재", schedule:[
+            {time:"09:00",icon:"🌿",activity:"카멜리아힐 정원 산책",place:"카멜리아힐",tip:"계절별 꽃 정원"},
+            {time:"11:00",icon:"🍵",activity:"오설록 티뮤지엄",place:"오설록 티뮤지엄",tip:"제주 녹차 문화"},
+            {time:"13:00",icon:"🌊",activity:"협재 에메랄드 해변",place:"협재해수욕장",tip:"제주 최고 투명도"},
+            {time:"15:00",icon:"🦈",activity:"한림공원 & 용암동굴",place:"한림공원",tip:"천연 용암 동굴"},
+            {time:"18:30",icon:"🌅",activity:"수월봉 낙조 감상",place:"수월봉",tip:"제주 최고 낙조 명소"},
+            {time:"20:30",icon:"🦑",activity:"제주 해산물 야식",place:"제주시 동문시장",tip:"현지인 맛집 밀집"},
+          ]},
+          { day:3, title:"한라산 & 귀경", schedule:[
+            {time:"07:30",icon:"🏔️",activity:"한라산 어리목 코스",place:"한라산 어리목 탐방로",tip:"예약제, 날씨 확인"},
+            {time:"11:00",icon:"🌺",activity:"윗세오름 전망 감상",place:"윗세오름",tip:"해발 1700m 대초원"},
+            {time:"14:00",icon:"🐟",activity:"제주 은갈치 정식 점심",place:"제주시 은갈치 골목",tip:"제주 명물 은갈치"},
+            {time:"16:00",icon:"✈️",activity:"제주공항 귀경",place:"제주국제공항",tip:""},
+          ]},
+        ],
+      },
+
+      /* ── 강원 동해안 (속초·강릉·양양) ── */
+      gangwon_east: {
+        destination: "강원 동해안 2박 3일", theme: "설악산·속초·강릉 자연 탐험",
+        days: [
+          { day:1, title:"설악산 등반 & 속초", schedule:[
+            {time:"06:00",icon:"🏔️",activity:"설악산 소공원 출발",place:"설악산 국립공원",tip:"탐방예약제 사전 신청"},
+            {time:"10:30",icon:"⛰️",activity:"대청봉(1,708m) 정상",place:"대청봉",tip:"한국 3대 명산"},
+            {time:"17:00",icon:"🏨",activity:"속초 숙소 체크인",place:"속초 해수욕장 인근 호텔",tip:"해수욕장 근처 추천"},
+            {time:"19:00",icon:"🦞",activity:"속초 중앙시장 홍게찜",place:"속초 중앙시장",tip:"홍게·오징어순대 필수"},
+          ]},
+          { day:2, title:"강릉 커피·경포 & 오대산", schedule:[
+            {time:"08:30",icon:"☕",activity:"안목해변 커피거리",place:"안목해변 커피거리",tip:"강릉 커피 성지"},
+            {time:"10:30",icon:"🌊",activity:"경포해수욕장 산책",place:"경포해수욕장",tip:"동해 최대 해변"},
+            {time:"12:00",icon:"🍜",activity:"강릉 초당순두부 점심",place:"초당순두부마을",tip:"강릉 대표 향토음식"},
+            {time:"14:30",icon:"🏛️",activity:"오죽헌(신사임당·율곡) 탐방",place:"강릉 오죽헌",tip:"5만원권 배경지"},
+            {time:"17:00",icon:"🎣",activity:"주문진항 해산물",place:"주문진수산시장",tip:"싱싱한 활어"},
+            {time:"20:00",icon:"🍺",activity:"강릉 중앙시장 야시장",place:"강릉 중앙시장",tip:"다양한 먹거리"},
+          ]},
+          { day:3, title:"양양 서핑 & 낙산사", schedule:[
+            {time:"08:30",icon:"🏄",activity:"양양 죽도해변 서핑",place:"양양 죽도해변",tip:"초보자 강습 포함"},
+            {time:"11:30",icon:"🏛️",activity:"낙산사·해수관음상",place:"낙산사",tip:"동해 절경 사찰"},
+            {time:"13:30",icon:"🍣",activity:"남애항 자연산 회",place:"남애항",tip:"현지인 맛집"},
+            {time:"15:30",icon:"☕",activity:"양양 오션뷰 카페",place:"양양 서핑비치 카페거리",tip:"서퍼 감성"},
+            {time:"17:30",icon:"🚌",activity:"고속버스 귀경",place:"양양고속버스터미널",tip:""},
+          ]},
+        ],
+      },
+
+      /* ── 춘천·가평 ── */
+      chuncheon: {
+        destination: "춘천·가평 2박 3일", theme: "수도권 근교 알뜰 자연 여행",
+        days: [
+          { day:1, title:"ITX 청춘열차 & 춘천", schedule:[
+            {time:"09:00",icon:"🚂",activity:"ITX 청춘 탑승",place:"용산역",tip:"편도 6,600원·1시간 25분"},
+            {time:"11:00",icon:"🚤",activity:"의암호 보트·자전거",place:"의암호 레저타운",tip:"1인 3~5천원"},
+            {time:"13:30",icon:"🍗",activity:"춘천 닭갈비 골목",place:"춘천 닭갈비 골목",tip:"최저 9,000원"},
+            {time:"15:00",icon:"🏛️",activity:"국립춘천박물관",place:"국립춘천박물관",tip:"입장료 무료"},
+            {time:"18:00",icon:"⛺",activity:"자라섬 캠핑 체크인",place:"자라섬 오토캠핑장",tip:"1인 2~3만원"},
+            {time:"20:00",icon:"🔥",activity:"캠프파이어 & 삼겹살",place:"자라섬 캠핑장",tip:"현지 마트 장보기"},
+          ]},
+          { day:2, title:"남이섬 & 가평 래프팅", schedule:[
+            {time:"10:00",icon:"🍂",activity:"남이섬 페리 투어",place:"남이섬 선착장",tip:"입도료 13,000원"},
+            {time:"13:00",icon:"🍱",activity:"남이섬 식당 점심",place:"남이섬 레스토랑",tip:"저렴하고 넉넉"},
+            {time:"15:00",icon:"🛶",activity:"가평 래프팅",place:"가평 북한강 래프팅",tip:"1인 3만원대"},
+            {time:"18:00",icon:"🏡",activity:"가평 펜션 체크인",place:"가평 호숫가 펜션",tip:"1인 3~5만원"},
+            {time:"20:00",icon:"⭐",activity:"별빛 감상",place:"청평호반 산책로",tip:""},
+          ]},
+          { day:3, title:"쁘띠프랑스 & 귀경", schedule:[
+            {time:"09:00",icon:"🏰",activity:"쁘띠프랑스 & 이탈리아마을",place:"쁘띠프랑스",tip:"성인 8,500원"},
+            {time:"11:30",icon:"🌲",activity:"아침고요수목원",place:"아침고요수목원",tip:"시즌 할인 이벤트"},
+            {time:"14:00",icon:"🍜",activity:"가평 잣 막국수",place:"가평 잣막국수 골목",tip:"7~9천원대"},
+            {time:"17:30",icon:"🚂",activity:"ITX 청춘 귀경",place:"가평역",tip:"편도 5,400원"},
+          ]},
+        ],
+      },
+
+      /* ── 경기 남부 (수원·화성) ── */
+      gyeonggi_south: {
+        destination: "수원·화성 2박 3일", theme: "세계유산 수원화성 + 근교 나들이",
+        days: [
+          { day:1, title:"수원화성 & 행궁동 탐방", schedule:[
+            {time:"10:00",icon:"🏰",activity:"수원화성 성곽 걷기",place:"수원화성",tip:"유네스코 세계유산"},
+            {time:"12:30",icon:"🍱",activity:"수원 갈비 점심",place:"수원왕갈비통닭 골목",tip:"수원 대표 맛집"},
+            {time:"14:30",icon:"🎨",activity:"행궁동 벽화마을",place:"행궁동 벽화마을",tip:"카페·공방 밀집"},
+            {time:"17:00",icon:"⛩️",activity:"화성행궁 관람",place:"화성행궁",tip:"정조대왕 임시 거처"},
+            {time:"19:30",icon:"🍜",activity:"지동시장 야시장",place:"수원 지동시장",tip:"순대 골목 유명"},
+          ]},
+          { day:2, title:"화성 궁평항 & 서해 낙조", schedule:[
+            {time:"09:30",icon:"🚗",activity:"화성 궁평항 드라이브",place:"화성 궁평항",tip:"서해 항구 감성"},
+            {time:"11:00",icon:"🦀",activity:"궁평항 꽃게·새우 점심",place:"궁평항 횟집타운",tip:"제철 해산물"},
+            {time:"13:30",icon:"🏖️",activity:"제부도 드라이브",place:"제부도",tip:"하루 2번 바닷길 열림"},
+            {time:"17:00",icon:"🌅",activity:"서해 낙조 감상",place:"제부도 서쪽 해안",tip:"서해 3대 낙조"},
+            {time:"19:30",icon:"🍽️",activity:"바지락 칼국수 저녁",place:"궁평리 식당가",tip:""},
+          ]},
+          { day:3, title:"에버랜드 & 쇼핑 귀경", schedule:[
+            {time:"09:00",icon:"🎢",activity:"에버랜드 테마파크",place:"에버랜드",tip:"사전 예약 할인"},
+            {time:"14:00",icon:"🛒",activity:"롯데 프리미엄 아울렛",place:"기흥 롯데아울렛",tip:"세일 기간 확인"},
+            {time:"17:00",icon:"🚌",activity:"수원 귀경",place:"수원역",tip:""},
+          ]},
+        ],
+      },
+
+      /* ── 경기 북부 (고양·파주) ── */
+      gyeonggi_north: {
+        destination: "파주·고양 2박 3일", theme: "DMZ + 출판도시 + 헤이리 예술마을",
+        days: [
+          { day:1, title:"파주 출판도시 & 헤이리", schedule:[
+            {time:"10:00",icon:"📚",activity:"파주 출판도시 투어",place:"파주출판도시",tip:"독립서점·갤러리"},
+            {time:"12:30",icon:"🍽️",activity:"헤이리 예술마을 카페 점심",place:"헤이리 예술마을",tip:"카페·박물관 밀집"},
+            {time:"14:30",icon:"🎨",activity:"헤이리 갤러리·미술관",place:"헤이리 아트밸리",tip:"문화예술 복합공간"},
+            {time:"17:00",icon:"🏘️",activity:"프로방스 마을 산책",place:"파주 프로방스",tip:"유럽풍 감성 마을"},
+            {time:"19:30",icon:"🍺",activity:"일산 로컬 맛집",place:"일산 웨스턴돔 먹거리",tip:""},
+          ]},
+          { day:2, title:"DMZ & 임진각 투어", schedule:[
+            {time:"09:00",icon:"🪖",activity:"임진각 평화누리 공원",place:"임진각 평화누리",tip:"안보 관광지"},
+            {time:"11:00",icon:"🔭",activity:"도라전망대 북한 조망",place:"도라전망대",tip:"신분증 필수"},
+            {time:"13:00",icon:"🍱",activity:"파주 DMZ 설렁탕 점심",place:"임진각 식당",tip:""},
+            {time:"15:30",icon:"🦌",activity:"DMZ 두루미 평화타운",place:"민통선 두루미 서식지",tip:"계절 한정"},
+            {time:"18:00",icon:"🌆",activity:"일산 호수공원 야경",place:"일산 호수공원",tip:"인공호수 야경"},
+          ]},
+          { day:3, title:"킨텍스 & 귀경", schedule:[
+            {time:"10:00",icon:"🏪",activity:"현대 프리미엄아울렛 쇼핑",place:"신세계 프리미엄아울렛 파주",tip:"명품 아울렛"},
+            {time:"13:00",icon:"🍔",activity:"고양시 로컬 점심",place:"고양 화정 식당가",tip:""},
+            {time:"16:00",icon:"🚌",activity:"귀경",place:"대화역",tip:"3호선 직결"},
+          ]},
+        ],
+      },
+
+      /* ── 전주 ── */
+      jeonju: {
+        destination: "전주 2박 3일", theme: "한옥마을 + 전통 미식 감성 여행",
+        days: [
+          { day:1, title:"전주 한옥마을 & 미식", schedule:[
+            {time:"10:00",icon:"🚆",activity:"KTX 전주 도착",place:"전주역",tip:"서울 기준 1시간 40분"},
+            {time:"12:00",icon:"🍽️",activity:"전주 비빔밥 명가",place:"한국집",tip:"전북 대표 맛집"},
+            {time:"14:30",icon:"🏛️",activity:"경기전·풍남문 탐방",place:"전주 경기전",tip:"조선 태조 어진 봉안"},
+            {time:"17:00",icon:"☕",activity:"한옥마을 전통 카페",place:"전주 한옥마을 카페거리",tip:"SNS 핫플레이스"},
+            {time:"19:30",icon:"🍷",activity:"삼천동 막걸리 골목",place:"삼천동 막걸리 골목",tip:"안주 무한 제공"},
+          ]},
+          { day:2, title:"부안 변산반도 & 서해 낙조", schedule:[
+            {time:"09:00",icon:"🚗",activity:"렌터카로 부안 이동",place:"변산반도 국립공원",tip:"전주에서 30분"},
+            {time:"11:00",icon:"🌊",activity:"채석강 지질 탐방",place:"채석강",tip:"썰물 시간 확인 필수"},
+            {time:"13:00",icon:"🦀",activity:"곰소항 젓갈 백반",place:"곰소항 식당가",tip:"게장·홍어 추천"},
+            {time:"18:30",icon:"🌅",activity:"서해 낙조 감상",place:"적벽강 낙조 포인트",tip:"한국 3대 낙조"},
+            {time:"20:00",icon:"🍽️",activity:"격포항 조개구이",place:"격포항 횟집",tip:"당일 어획물"},
+          ]},
+          { day:3, title:"남부시장 & 전주 로컬 마켓", schedule:[
+            {time:"09:30",icon:"🥐",activity:"전주 수제 팥빵",place:"풍년제과",tip:"현지인 맛집"},
+            {time:"11:00",icon:"🛒",activity:"남부시장 청년몰 투어",place:"전주 남부시장",tip:"토요 야시장 유명"},
+            {time:"13:00",icon:"🍜",activity:"콩나물국밥 & 육전",place:"현대옥 본점",tip:"현지인 최애"},
+            {time:"15:00",icon:"🎁",activity:"한지·공예품 쇼핑",place:"전주 한지공방",tip:"전통 기념품"},
+            {time:"17:00",icon:"🚆",activity:"KTX 귀경",place:"전주역",tip:""},
+          ]},
+        ],
+      },
+
+      /* ── 부안·군산 ── */
+      buan: {
+        destination: "군산·부안 2박 3일", theme: "근대 역사 골목 + 서해 낙조 여행",
+        days: [
+          { day:1, title:"군산 근대 역사 골목", schedule:[
+            {time:"10:00",icon:"🚆",activity:"KTX 군산 도착",place:"군산역",tip:"서울 기준 1시간 50분"},
+            {time:"11:00",icon:"🏛️",activity:"군산 근대역사박물관",place:"군산 근대역사박물관",tip:"근대 문화유산"},
+            {time:"13:00",icon:"🍞",activity:"이성당 빵집 (국내 최고령)",place:"이성당",tip:"앙금빵 필수"},
+            {time:"14:30",icon:"🎨",activity:"신흥동 일본식 가옥 탐방",place:"군산 신흥동 히로쓰 가옥",tip:"영화촬영지"},
+            {time:"19:00",icon:"🦀",activity:"군산 꽃게장 저녁",place:"군산 꽃게장 골목",tip:"군산 대표 명물"},
+          ]},
+          { day:2, title:"변산반도 & 서해 낙조", schedule:[
+            {time:"09:00",icon:"🌊",activity:"채석강 지질 탐방",place:"채석강",tip:"썰물 시간 확인"},
+            {time:"11:00",icon:"🏖️",activity:"변산해수욕장 산책",place:"변산해수욕장",tip:"서해 최고 해변"},
+            {time:"13:00",icon:"🦀",activity:"곰소항 젓갈 백반",place:"곰소항 식당",tip:"게장·홍어"},
+            {time:"18:30",icon:"🌅",activity:"서해 낙조 감상",place:"적벽강",tip:"한국 3대 낙조"},
+          ]},
+          { day:3, title:"새만금 & 귀경", schedule:[
+            {time:"09:30",icon:"🚗",activity:"새만금 방조제 드라이브",place:"새만금 방조제",tip:"세계 최장 방조제"},
+            {time:"12:00",icon:"🍜",activity:"전주 점심 (귀경 코스)",place:"전주 남부시장",tip:""},
+            {time:"17:00",icon:"🚆",activity:"KTX 귀경",place:"전주역",tip:""},
+          ]},
+        ],
+      },
+
+      /* ── 경주 ── */
+      gyeongju: {
+        destination: "경주 2박 3일", theme: "신라 천년 유적 + 감성 한옥 여행",
+        days: [
+          { day:1, title:"경주 신라 핵심 유적", schedule:[
+            {time:"09:30",icon:"🚆",activity:"KTX 신경주 도착",place:"신경주역",tip:"서울 기준 2시간"},
+            {time:"10:30",icon:"🏛️",activity:"불국사 & 석굴암",place:"불국사",tip:"유네스코 세계유산"},
+            {time:"14:00",icon:"🍱",activity:"경주 한정식 점심",place:"교촌한옥마을 식당",tip:"한옥마을 내"},
+            {time:"15:30",icon:"⛩️",activity:"첨성대 & 반월성",place:"경주 첨성대",tip:"동양 최고 천문대"},
+            {time:"18:00",icon:"🌙",activity:"동궁과 월지 야경",place:"경주 동궁과 월지",tip:"밤에 더 아름다운 신라 유적"},
+          ]},
+          { day:2, title:"대릉원 & 양동마을", schedule:[
+            {time:"09:00",icon:"🏺",activity:"대릉원 & 천마총 관람",place:"경주 대릉원",tip:"신라 왕릉군"},
+            {time:"11:00",icon:"🎨",activity:"황리단길 카페 & 쇼핑",place:"황리단길",tip:"경주 핫플 골목"},
+            {time:"13:00",icon:"🍡",activity:"경주 빵집 & 황남빵",place:"경주 황남빵집",tip:"경주 대표 특산품"},
+            {time:"15:00",icon:"🏡",activity:"양동마을 민속촌",place:"경주 양동마을",tip:"유네스코 세계유산"},
+            {time:"18:00",icon:"🍖",activity:"경주 소불고기 저녁",place:"경주 소불고기 골목",tip:"경주 향토 음식"},
+          ]},
+          { day:3, title:"국립경주박물관 & 귀경", schedule:[
+            {time:"09:30",icon:"🏛️",activity:"국립경주박물관",place:"국립경주박물관",tip:"신라 유물 2만5천점"},
+            {time:"12:00",icon:"🍜",activity:"경주 쌈밥 점심",place:"경주 쌈밥 거리",tip:""},
+            {time:"14:00",icon:"🌲",activity:"남산 석불 순례",place:"경주 남산 칠불암",tip:"노천 박물관"},
+            {time:"17:30",icon:"🚆",activity:"KTX 귀경",place:"신경주역",tip:""},
+          ]},
+        ],
+      },
+
+      /* ── 안동 ── */
+      andong: {
+        destination: "안동 2박 3일", theme: "하회마을 + 도산서원 + 전통 문화 여행",
+        days: [
+          { day:1, title:"안동 하회마을 & 탈춤", schedule:[
+            {time:"09:30",icon:"🚌",activity:"안동 버스터미널 도착",place:"안동 버스터미널",tip:"서울 동서울터미널 3시간"},
+            {time:"11:00",icon:"🏡",activity:"하회마을 민속촌",place:"안동 하회마을",tip:"유네스코 세계유산"},
+            {time:"13:00",icon:"🍲",activity:"안동 찜닭 골목",place:"안동 구시장 찜닭골목",tip:"원조 찜닭"},
+            {time:"15:00",icon:"🎭",activity:"하회별신굿탈놀이",place:"안동 탈춤공연장",tip:"주말 정기공연"},
+            {time:"20:00",icon:"🍺",activity:"안동소주 & 헛제사밥",place:"안동 구시장 인근",tip:"향토음식"},
+          ]},
+          { day:2, title:"도산서원 & 봉정사", schedule:[
+            {time:"09:00",icon:"📚",activity:"도산서원 & 퇴계이황 유적",place:"안동 도산서원",tip:"조선 최고 서원"},
+            {time:"11:30",icon:"⛩️",activity:"봉정사 (한국 최고 목조건물)",place:"봉정사",tip:"현존 최고령 목조"},
+            {time:"13:30",icon:"🍱",activity:"간고등어 & 안동 한정식",place:"안동 구시장",tip:""},
+            {time:"15:00",icon:"🎨",activity:"월영교 & 민속박물관",place:"안동 민속박물관",tip:"전통 생활문화"},
+            {time:"18:30",icon:"🌉",activity:"월영교 야경",place:"안동 월영교",tip:"목조 인도교 야경"},
+          ]},
+          { day:3, title:"예천 & 귀경", schedule:[
+            {time:"09:30",icon:"🌿",activity:"예천 회룡포 전망대",place:"예천 회룡포",tip:"육지 속 섬 마을"},
+            {time:"12:00",icon:"🍜",activity:"예천 닭볶음탕 점심",place:"예천 시내",tip:""},
+            {time:"16:00",icon:"🚌",activity:"동서울터미널 귀경",place:"안동 버스터미널",tip:""},
+          ]},
+        ],
+      },
+
+      /* ── 통영·거제 ── */
+      tongyeong: {
+        destination: "통영·거제 2박 3일", theme: "한국의 나폴리 + 한려수도 크루즈",
+        days: [
+          { day:1, title:"통영 중앙시장 & 케이블카", schedule:[
+            {time:"10:00",icon:"🚌",activity:"통영 버스터미널 도착",place:"통영고속버스터미널",tip:"서울 남부터미널 4시간"},
+            {time:"12:00",icon:"🦪",activity:"통영 중앙시장 굴국밥",place:"통영 중앙시장",tip:"통영 대표 먹거리"},
+            {time:"14:00",icon:"🚡",activity:"통영 케이블카 탑승",place:"통영 케이블카",tip:"한려수도 파노라마"},
+            {time:"16:00",icon:"🎨",activity:"동피랑 벽화마을",place:"동피랑 벽화마을",tip:"통영 마추픽추"},
+            {time:"19:00",icon:"🍣",activity:"통영 회 & 꿀빵",place:"통영 중앙 먹자골목",tip:"통영 꿀빵 필수"},
+          ]},
+          { day:2, title:"거제 크루즈 & 해금강", schedule:[
+            {time:"09:00",icon:"🚢",activity:"해금강 유람선 크루즈",place:"장승포항 유람선",tip:"1인 2만~3만원"},
+            {time:"12:00",icon:"🦞",activity:"거제 대게·해산물 점심",place:"거제 고현 시장",tip:""},
+            {time:"14:00",icon:"🏖️",activity:"거제 몽돌해변 산책",place:"거제 학동 몽돌해변",tip:"자갈 소리 힐링"},
+            {time:"17:00",icon:"🌅",activity:"거제 노을 전망대",place:"거제 계도전망대",tip:""},
+            {time:"20:00",icon:"🍺",activity:"거제 포구 야시장",place:"장승포 포구",tip:""},
+          ]},
+          { day:3, title:"통영 미술관 & 귀경", schedule:[
+            {time:"09:30",icon:"🎨",activity:"전혁림미술관 관람",place:"전혁림미술관",tip:"한국 피카소"},
+            {time:"11:30",icon:"🌊",activity:"남망산 조각공원",place:"남망산 조각공원",tip:"무료 야외 미술관"},
+            {time:"13:00",icon:"🍜",activity:"통영 충무김밥 점심",place:"통영 충무김밥 골목",tip:"통영 명물"},
+            {time:"17:00",icon:"🚌",activity:"귀경 버스",place:"통영고속버스터미널",tip:""},
+          ]},
+        ],
+      },
+
+      /* ── 여수·순천 ── */
+      yeosu: {
+        destination: "여수·순천 2박 3일", theme: "돌산 & 여수밤바다 + 순천만 습지",
+        days: [
+          { day:1, title:"여수 거북선 & 진남관", schedule:[
+            {time:"10:00",icon:"🚆",activity:"KTX 여수EXPO역 도착",place:"여수엑스포역",tip:"서울 기준 2시간 30분"},
+            {time:"11:00",icon:"⛵",activity:"이순신광장 & 거북선",place:"이순신광장",tip:"임진왜란 역사"},
+            {time:"13:00",icon:"🦑",activity:"여수 갓김치·돌산 갓",place:"여수 중앙시장",tip:"여수 특산 갓김치"},
+            {time:"15:00",icon:"🚡",activity:"돌산대교 & 케이블카",place:"여수 해상케이블카",tip:"바다 위 케이블카"},
+            {time:"18:00",icon:"🌅",activity:"여수 밤바다 야경",place:"여수 낭만포차 거리",tip:"♪ 여수 밤바다"},
+            {time:"20:00",icon:"🦀",activity:"여수 해물찜 저녁",place:"여수 해물찜 골목",tip:"제철 해산물"},
+          ]},
+          { day:2, title:"순천만 국가정원 & 습지", schedule:[
+            {time:"09:00",icon:"🌾",activity:"순천만 국가정원 산책",place:"순천만 국가정원",tip:"국내 유일 국가정원"},
+            {time:"12:00",icon:"🍱",activity:"순천 한정식 점심",place:"순천 아랫장",tip:"전통 시장 먹거리"},
+            {time:"14:00",icon:"🦢",activity:"순천만 갈대밭 일몰 트레킹",place:"순천만 자연생태공원",tip:"천연기념물 흑두루미"},
+            {time:"17:00",icon:"🏛️",activity:"낙안읍성 민속마을",place:"낙안읍성",tip:"조선시대 읍성 보존"},
+            {time:"20:00",icon:"🍷",activity:"여수 포차 2차",place:"여수 낭만포차",tip:""},
+          ]},
+          { day:3, title:"고흥 & 귀경", schedule:[
+            {time:"09:30",icon:"🚀",activity:"나로우주센터 과학관",place:"나로우주센터 우주과학관",tip:"대한민국 우주개발 역사"},
+            {time:"12:00",icon:"🍜",activity:"고흥 생선구이 점심",place:"고흥 시내 식당",tip:""},
+            {time:"17:30",icon:"🚆",activity:"KTX 귀경",place:"여수엑스포역",tip:""},
+          ]},
+        ],
+      },
+
+      /* ── 충남 (공주·부여·태안) ── */
+      chungnam: {
+        destination: "공주·부여 2박 3일", theme: "백제 천년 유적 + 태안 꽃지 해변",
+        days: [
+          { day:1, title:"공주 백제 유적 탐방", schedule:[
+            {time:"10:00",icon:"🚌",activity:"공주 버스터미널 도착",place:"공주 버스터미널",tip:"서울 기준 2시간"},
+            {time:"11:00",icon:"🏛️",activity:"무령왕릉 & 국립공주박물관",place:"공주 무령왕릉",tip:"유네스코 세계유산"},
+            {time:"13:00",icon:"🍱",activity:"공주 알밤 한정식",place:"공주 시내 한정식",tip:"공주 밤 특산품"},
+            {time:"15:00",icon:"⛩️",activity:"공산성 성곽 산책",place:"공주 공산성",tip:"백제 왕성 유적"},
+            {time:"19:00",icon:"🌉",activity:"금강 야경 산책",place:"공주 금강 미르섬",tip:""},
+          ]},
+          { day:2, title:"부여 정림사지 & 태안 꽃지", schedule:[
+            {time:"09:30",icon:"🏛️",activity:"정림사지 5층석탑",place:"부여 정림사지",tip:"백제 대표 유적"},
+            {time:"11:30",icon:"⛩️",activity:"부소산성 & 낙화암",place:"부여 낙화암",tip:"삼천궁녀 전설"},
+            {time:"14:00",icon:"🌸",activity:"태안 꽃지 해안공원",place:"태안 꽃지해수욕장",tip:"할미·할아비바위"},
+            {time:"17:00",icon:"🌅",activity:"꽃지 서해 낙조",place:"꽃지해안공원 낙조전망대",tip:"서해 최고 낙조"},
+            {time:"19:30",icon:"🦐",activity:"태안 새우구이 저녁",place:"안면도 새우구이 골목",tip:""},
+          ]},
+          { day:3, title:"서산 마애삼존불 & 귀경", schedule:[
+            {time:"09:30",icon:"🏺",activity:"서산 마애여래삼존상",place:"서산 마애삼존불",tip:"백제의 미소"},
+            {time:"12:00",icon:"🍜",activity:"서산 어리굴젓 점심",place:"서산 시내",tip:"서산 특산품"},
+            {time:"16:00",icon:"🚌",activity:"서울 귀경 버스",place:"서산 버스터미널",tip:""},
+          ]},
+        ],
+      },
+
+      /* ── 충북 (충주·단양) ── */
+      chungbuk: {
+        destination: "단양·충주 2박 3일", theme: "소백산 + 단양팔경 + 충주호 크루즈",
+        days: [
+          { day:1, title:"단양팔경 & 도담삼봉", schedule:[
+            {time:"10:00",icon:"🚆",activity:"무궁화호 단양 도착",place:"단양역",tip:"청량리 2시간 30분"},
+            {time:"11:00",icon:"🏞️",activity:"도담삼봉 유람선",place:"단양 도담삼봉",tip:"단양 8경 중 최고"},
+            {time:"13:00",icon:"🍱",activity:"단양 마늘순대 점심",place:"단양 구경시장",tip:"단양 마늘 특산품"},
+            {time:"15:00",icon:"🚡",activity:"만천하 스카이워크",place:"단양 만천하 스카이워크",tip:"단양강 파노라마"},
+            {time:"19:00",icon:"🏕️",activity:"단양강 오토캠핑",place:"단양 강변 캠핑장",tip:"별빛 명소"},
+          ]},
+          { day:2, title:"소백산 & 충주호", schedule:[
+            {time:"08:30",icon:"⛰️",activity:"소백산 비로봉 트레킹",place:"소백산 국립공원",tip:"철쭉 시즌 장관"},
+            {time:"14:00",icon:"🚢",activity:"충주호 유람선 크루즈",place:"충주 충주호 선착장",tip:"협곡 비경"},
+            {time:"16:30",icon:"🏛️",activity:"충주 고구려비 관람",place:"충주 고구려비전시관",tip:"국내 유일 고구려비"},
+            {time:"19:00",icon:"🍺",activity:"충주 사과막걸리",place:"충주 시내 막걸리집",tip:"충주 특산 사과주"},
+          ]},
+          { day:3, title:"수안보 온천 & 귀경", schedule:[
+            {time:"09:00",icon:"♨️",activity:"수안보 온천 족욕",place:"수안보 온천",tip:"자연 용출 탄산온천"},
+            {time:"12:00",icon:"🍜",activity:"충주 올갱이국 점심",place:"충주 시내",tip:"충북 향토 음식"},
+            {time:"16:00",icon:"🚆",activity:"귀경 열차",place:"충주역",tip:""},
+          ]},
+        ],
+      },
+
+      /* ── 대구 ── */
+      daegu: {
+        destination: "대구 2박 3일", theme: "근대 골목 + 팔공산 + 야시장 여행",
+        days: [
+          { day:1, title:"대구 근대 골목 & 동성로", schedule:[
+            {time:"10:00",icon:"🚆",activity:"KTX 동대구 도착",place:"동대구역",tip:"서울 기준 2시간"},
+            {time:"11:00",icon:"🏛️",activity:"서문시장 & 근대역사관",place:"대구 서문시장",tip:"대구 최대 재래시장"},
+            {time:"13:00",icon:"🍱",activity:"대구 납작만두 & 찜갈비",place:"대구 안지랑 갈비골목",tip:"대구 찜갈비 원조"},
+            {time:"15:00",icon:"🎨",activity:"김광석 다시그리기길",place:"방천시장 김광석길",tip:"벽화·음악 거리"},
+            {time:"17:00",icon:"🏙️",activity:"동성로 쇼핑 & 카페",place:"대구 동성로",tip:"대구 최대 번화가"},
+            {time:"20:00",icon:"🍺",activity:"대구 치맥 야시장",place:"국채보상운동기념공원",tip:"대구 치맥 성지"},
+          ]},
+          { day:2, title:"팔공산 & 비슬산", schedule:[
+            {time:"08:30",icon:"🚡",activity:"팔공산 케이블카",place:"팔공산 케이블카",tip:"동봉 갓바위 유명"},
+            {time:"11:00",icon:"⛩️",activity:"동화사 & 통일약사대불",place:"대구 동화사",tip:"천년 고찰"},
+            {time:"13:30",icon:"🍱",activity:"팔공산 산채 비빔밥",place:"팔공산 산채음식촌",tip:""},
+            {time:"15:30",icon:"🌸",activity:"비슬산 참꽃군락 (봄 한정)",place:"비슬산 자연휴양림",tip:"진달래 100만 그루"},
+            {time:"19:00",icon:"🍖",activity:"대구 납작 불고기",place:"대구 봉덕동 불고기",tip:"대구 향토 음식"},
+          ]},
+          { day:3, title:"수성못 & 귀경", schedule:[
+            {time:"09:30",icon:"🌊",activity:"수성못 산책",place:"수성못",tip:"대구 시민 공원"},
+            {time:"11:30",icon:"☕",activity:"대구 커피 명소",place:"수성구 카페 골목",tip:""},
+            {time:"13:00",icon:"🍜",activity:"대구 막창 점심",place:"대구 막창 골목",tip:"대구 명물 막창"},
+            {time:"17:00",icon:"🚆",activity:"KTX 귀경",place:"동대구역",tip:""},
+          ]},
+        ],
+      },
+
+      /* ── 대전 ── */
+      daejeon: {
+        destination: "대전 2박 3일", theme: "계룡산 + 성심당 + 대전 야경",
+        days: [
+          { day:1, title:"대전 엑스포 & 계룡산", schedule:[
+            {time:"10:00",icon:"🚆",activity:"KTX 대전 도착",place:"대전역",tip:"서울 기준 50분"},
+            {time:"11:00",icon:"🏛️",activity:"한빛탑 & 엑스포과학공원",place:"대전 엑스포과학공원",tip:"대전 랜드마크"},
+            {time:"13:00",icon:"🎂",activity:"성심당 빵 점심",place:"성심당",tip:"대전 대표 베이커리"},
+            {time:"15:00",icon:"⛰️",activity:"계룡산 국립공원 트레킹",place:"계룡산 국립공원",tip:"갑사~동학사 코스"},
+            {time:"19:00",icon:"🌆",activity:"대전 야경 뷰포인트",place:"보문산 전망대",tip:"대전 시내 야경"},
+          ]},
+          { day:2, title:"공주 백제 유적 당일 코스", schedule:[
+            {time:"09:30",icon:"🚌",activity:"공주 버스 이동 (40분)",place:"공주 버스터미널",tip:"대전~공주 40분"},
+            {time:"10:30",icon:"🏛️",activity:"무령왕릉 & 공주박물관",place:"공주 무령왕릉",tip:"유네스코 세계유산"},
+            {time:"13:00",icon:"🍱",activity:"공주 밤 한정식",place:"공주 시내",tip:""},
+            {time:"15:00",icon:"⛩️",activity:"공산성 성곽 산책",place:"공주 공산성",tip:"백제 왕성"},
+            {time:"18:00",icon:"🚌",activity:"대전 귀환",place:"대전 복합터미널",tip:""},
+            {time:"20:00",icon:"🍺",activity:"대전 중구 야시장",place:"대전 중앙시장",tip:""},
+          ]},
+          { day:3, title:"유성온천 & 귀경", schedule:[
+            {time:"09:00",icon:"♨️",activity:"유성 온천 족욕",place:"유성온천",tip:"천연 라듐 온천"},
+            {time:"11:30",icon:"☕",activity:"카이스트 캠퍼스 산책",place:"KAIST",tip:"과학 도시 상징"},
+            {time:"13:00",icon:"🍜",activity:"대전 성심당 점심 겸 쇼핑",place:"성심당 본점",tip:""},
+            {time:"15:30",icon:"🚆",activity:"KTX 귀경",place:"대전역",tip:""},
+          ]},
+        ],
+      },
+
+      /* ── 인천 ── */
+      incheon: {
+        destination: "인천 2박 3일", theme: "차이나타운 + 강화도 + 섬 여행",
+        days: [
+          { day:1, title:"인천 차이나타운 & 개항장", schedule:[
+            {time:"10:00",icon:"🚇",activity:"인천 1호선 인천역 도착",place:"인천역",tip:"서울 기준 1시간"},
+            {time:"11:00",icon:"🏛️",activity:"차이나타운 & 짜장면박물관",place:"인천 차이나타운",tip:"국내 유일 짜장면 박물관"},
+            {time:"13:00",icon:"🍜",activity:"인천 짜장면 원조 점심",place:"공화춘",tip:"국내 짜장면 발상지"},
+            {time:"15:00",icon:"🎨",activity:"개항장 근대 건축 투어",place:"인천 개항장 거리",tip:"근대 역사 건물"},
+            {time:"17:00",icon:"🌅",activity:"인천 석양·항구 뷰",place:"인천항 국제페리터미널",tip:""},
+            {time:"19:30",icon:"🦐",activity:"소래포구 해산물 시장",place:"소래포구 어시장",tip:"새우·꽃게 산지"},
+          ]},
+          { day:2, title:"강화도 역사 탐방", schedule:[
+            {time:"09:00",icon:"🚌",activity:"강화도 버스 이동",place:"강화 버스터미널",tip:"인천 기준 1시간"},
+            {time:"10:00",icon:"🏛️",activity:"강화 고인돌 유적",place:"강화 고인돌 유적지",tip:"유네스코 세계유산"},
+            {time:"12:00",icon:"🍱",activity:"강화 순무김치 & 밴댕이 정식",place:"강화 시내 식당",tip:"강화 특산물"},
+            {time:"14:00",icon:"⛩️",activity:"전등사 탐방",place:"전등사",tip:"국내 최고 사찰 중 하나"},
+            {time:"16:30",icon:"🌅",activity:"강화 외포리 낙조",place:"강화 외포리 선착장",tip:"서해 낙조"},
+            {time:"19:00",icon:"🦐",activity:"교동 대룡시장",place:"교동 대룡시장",tip:"50년대 감성 재현"},
+          ]},
+          { day:3, title:"영종도 & 귀경", schedule:[
+            {time:"09:30",icon:"🏖️",activity:"을왕리 해수욕장 산책",place:"을왕리해수욕장",tip:"인천 대표 해변"},
+            {time:"12:00",icon:"🦞",activity:"용유도 대하 구이 점심",place:"용유도 해산물 식당",tip:"제철 대하"},
+            {time:"14:00",icon:"✈️",activity:"인천공항 Sky72 관광",place:"인천공항 하늘정원",tip:"무료 관람"},
+            {time:"16:00",icon:"🚇",activity:"귀경",place:"공항철도 서울역",tip:""},
+          ]},
+        ],
+      },
+
+      /* ── 광주 ── */
+      gwangju: {
+        destination: "광주 2박 3일", theme: "민주화 역사 + 담양 죽녹원 + 남도 미식",
+        days: [
+          { day:1, title:"광주 역사 & 동명동 카페", schedule:[
+            {time:"10:00",icon:"🚆",activity:"KTX 광주송정 도착",place:"광주송정역",tip:"서울 기준 2시간"},
+            {time:"11:00",icon:"🏛️",activity:"5·18 기념공원 & 역사관",place:"5·18 기념공원",tip:"민주화 운동 역사"},
+            {time:"13:00",icon:"🍱",activity:"남도 한정식 점심",place:"광주 충장로 한정식",tip:"남도 음식 문화"},
+            {time:"15:00",icon:"☕",activity:"동명동 카페 거리",place:"광주 동명동 카페거리",tip:"광주 힙스터 거리"},
+            {time:"18:00",icon:"🎨",activity:"광주 예술의 거리",place:"광주 예술의 거리",tip:"화랑·공예 밀집"},
+            {time:"20:00",icon:"🍺",activity:"광주 충장로 야시장",place:"충장로",tip:""},
+          ]},
+          { day:2, title:"담양 죽녹원 & 메타세콰이아", schedule:[
+            {time:"09:30",icon:"🎍",activity:"담양 죽녹원 산책",place:"담양 죽녹원",tip:"대나무 정원"},
+            {time:"11:30",icon:"🌲",activity:"메타세콰이아 가로수길",place:"담양 메타세콰이아 길",tip:"영화 촬영지"},
+            {time:"13:00",icon:"🍱",activity:"담양 떡갈비 & 대통밥",place:"담양 떡갈비 골목",tip:"담양 대표 음식"},
+            {time:"15:00",icon:"🏛️",activity:"소쇄원 전통 정원",place:"담양 소쇄원",tip:"조선 대표 민간 정원"},
+            {time:"18:00",icon:"🌅",activity:"광주 무등산 저녁 산책",place:"무등산 국립공원",tip:"광주 상징 산"},
+          ]},
+          { day:3, title:"순천 & 귀경", schedule:[
+            {time:"09:00",icon:"🌾",activity:"순천만 국가정원 산책",place:"순천만 국가정원",tip:"국내 유일 국가정원"},
+            {time:"12:00",icon:"🍜",activity:"순천 육전 쌈밥 점심",place:"순천 아랫장",tip:""},
+            {time:"15:30",icon:"🚆",activity:"KTX 귀경",place:"광주송정역",tip:""},
+          ]},
+        ],
+      },
+
+      /* ── 울산 ── */
+      ulsan: {
+        destination: "울산 2박 3일", theme: "고래 문화 + 반구대 암각화 + 영남 알프스",
+        days: [
+          { day:1, title:"울산 고래 & 장생포", schedule:[
+            {time:"10:00",icon:"🚆",activity:"KTX 울산 도착",place:"울산역",tip:"서울 기준 2시간 20분"},
+            {time:"11:00",icon:"🐋",activity:"장생포 고래박물관",place:"장생포 고래박물관",tip:"국내 유일 고래 박물관"},
+            {time:"13:00",icon:"🍱",activity:"울산 언양 불고기 점심",place:"언양 불고기 골목",tip:"울산 대표 향토음식"},
+            {time:"15:00",icon:"🌊",activity:"일산해수욕장 & 울산대교 뷰",place:"일산해수욕장",tip:"울산 야경 명소"},
+            {time:"19:00",icon:"🐟",activity:"방어진항 해산물 야식",place:"방어진항 회센터",tip:"울산 최고 산지"},
+          ]},
+          { day:2, title:"반구대 암각화 & 태화강", schedule:[
+            {time:"09:00",icon:"🏺",activity:"반구대 암각화 관람",place:"울산 반구대 암각화",tip:"국보·유네스코 잠정목록"},
+            {time:"11:30",icon:"🌿",activity:"태화강 국가정원 산책",place:"태화강 국가정원",tip:"십리대숲 힐링"},
+            {time:"13:00",icon:"🍜",activity:"울산 쇠고기국밥 점심",place:"울산 쇠고기국밥 골목",tip:"울산 향토음식"},
+            {time:"15:00",icon:"⛰️",activity:"신불산 억새 트레킹",place:"신불산 등산로",tip:"영남 알프스 대표 코스"},
+            {time:"18:00",icon:"🌅",activity:"간절곶 해넘이 감상",place:"간절곶 등대",tip:"한국 최동단 육지"},
+          ]},
+          { day:3, title:"경주 당일 & 귀경", schedule:[
+            {time:"09:00",icon:"🏛️",activity:"경주 불국사 & 석굴암",place:"불국사",tip:"유네스코 세계유산"},
+            {time:"13:00",icon:"🍱",activity:"경주 황남빵 & 쌈밥",place:"황리단길",tip:""},
+            {time:"17:00",icon:"🚆",activity:"KTX 귀경",place:"울산역",tip:""},
+          ]},
+        ],
+      },
+
+      /* ── 세종 ── */
+      sejong: {
+        destination: "세종·공주 2박 3일", theme: "행정수도 신도시 + 백제 문화권",
+        days: [
+          { day:1, title:"세종 신도시 & 중앙공원", schedule:[
+            {time:"10:00",icon:"🚌",activity:"세종 BRT 터미널 도착",place:"세종 BRT 정류장",tip:"서울 기준 2시간"},
+            {time:"11:00",icon:"🏛️",activity:"정부세종청사 외부 관람",place:"세종 정부청사",tip:"국내 최대 공공건물"},
+            {time:"13:00",icon:"🍱",activity:"세종 로컬 맛집 점심",place:"세종 아름동 맛집",tip:""},
+            {time:"15:00",icon:"🌿",activity:"국립세종수목원 산책",place:"국립세종수목원",tip:"국내 최대 수목원"},
+            {time:"18:00",icon:"🌅",activity:"세종호수공원 야경",place:"세종호수공원",tip:"야경 명소"},
+          ]},
+          { day:2, title:"공주 백제 유적 투어", schedule:[
+            {time:"09:30",icon:"🚌",activity:"공주 버스 이동 (30분)",place:"공주 버스터미널",tip:"세종~공주 30분"},
+            {time:"10:30",icon:"🏛️",activity:"무령왕릉 & 공주박물관",place:"공주 무령왕릉",tip:"유네스코 세계유산"},
+            {time:"13:00",icon:"🍱",activity:"공주 한정식 & 밤 막걸리",place:"공주 시내 식당",tip:""},
+            {time:"15:00",icon:"⛩️",activity:"마곡사 & 백범 길",place:"마곡사",tip:"김구 선생 수도 사찰"},
+            {time:"18:00",icon:"🌉",activity:"금강 신관공원 야경",place:"공주 금강 신관공원",tip:""},
+          ]},
+          { day:3, title:"조치원 & 귀경", schedule:[
+            {time:"09:30",icon:"☕",activity:"조치원 로컬 카페",place:"조치원역 카페거리",tip:""},
+            {time:"11:00",icon:"🛒",activity:"조치원 시장 구경",place:"조치원 전통시장",tip:""},
+            {time:"13:00",icon:"🚆",activity:"KTX 귀경",place:"오송역",tip:""},
+          ]},
+        ],
+      },
+
+      /* ── 폴백: 도심 테마 (선택 지역 미매핑 시) ── */
+      generic_urban: {
+        destination: "도심 감성 여행 2박 3일", theme: "트렌디한 도시 골목 + 카페 + 야경",
+        days: [
+          { day:1, title:"도심 핫플 & 감성 카페", schedule:[
+            {time:"10:00",icon:"☕",activity:"로컬 브런치 카페",place:"카페",tip:"지역 유명 카페 검색 추천"},
+            {time:"12:00",icon:"🍜",activity:"지역 대표 맛집 점심",place:"로컬 맛집",tip:"네이버 맛집 리뷰 참고"},
+            {time:"14:00",icon:"🎨",activity:"문화 예술 거리 탐방",place:"예술의 거리",tip:"갤러리·공방 밀집"},
+            {time:"16:30",icon:"🛒",activity:"로컬 마켓 & 쇼핑",place:"전통시장",tip:"현지 특산품 구매 추천"},
+            {time:"19:00",icon:"🌆",activity:"야경 명소",place:"전망대",tip:"도심 야경 감상"},
+            {time:"20:30",icon:"🍺",activity:"야시장 & 포차",place:"야시장",tip:"지역 향토 음식"},
+          ]},
+          { day:2, title:"근교 당일 코스", schedule:[
+            {time:"09:00",icon:"🌿",activity:"근교 공원·자연",place:"국립공원",tip:"이른 방문 추천"},
+            {time:"12:00",icon:"🍱",activity:"점심 식사",place:"근교 맛집",tip:""},
+            {time:"14:00",icon:"🏛️",activity:"지역 박물관",place:"지역 박물관",tip:"무료 입장 확인"},
+            {time:"17:00",icon:"☕",activity:"감성 카페",place:"카페거리",tip:"SNS 핫플"},
+            {time:"19:30",icon:"🍽️",activity:"저녁 식사",place:"로컬 식당",tip:""},
+          ]},
+          { day:3, title:"마지막 로컬 투어 & 귀경", schedule:[
+            {time:"09:30",icon:"🌅",activity:"아침 산책",place:"공원",tip:""},
+            {time:"11:00",icon:"🛒",activity:"기념품 & 특산물 쇼핑",place:"전통시장",tip:""},
+            {time:"13:00",icon:"🍜",activity:"마지막 로컬 점심",place:"맛집",tip:""},
+            {time:"15:00",icon:"🚆",activity:"귀경",place:"역",tip:""},
+          ]},
+        ],
+      },
+
+      /* ── 폴백: 자연 테마 (선택 지역 미매핑 시) ── */
+      generic_nature: {
+        destination: "자연 힐링 여행 2박 3일", theme: "숲·산·바다 자연 속 완전한 휴식",
+        days: [
+          { day:1, title:"자연 속 첫날 — 트레킹", schedule:[
+            {time:"09:00",icon:"🏔️",activity:"트레킹 코스 출발",place:"국립공원",tip:"탐방 예약 사전 확인"},
+            {time:"12:00",icon:"🍱",activity:"산채 정식 점심",place:"산채음식점",tip:""},
+            {time:"14:00",icon:"🌿",activity:"자연 생태 탐방",place:"자연생태공원",tip:"계절별 다른 풍경"},
+            {time:"17:00",icon:"🏕️",activity:"글램핑·캠핑 체크인",place:"캠핑장",tip:"사전 예약 필수"},
+            {time:"20:00",icon:"⭐",activity:"별빛 감상",place:"캠핑장",tip:"도심 광공해 없는 명소"},
+          ]},
+          { day:2, title:"계곡·폭포 & 힐링", schedule:[
+            {time:"09:00",icon:"💧",activity:"계곡·폭포 트레킹",place:"계곡",tip:"여름 피서지로 유명"},
+            {time:"12:00",icon:"🍜",activity:"청정 지역 향토 음식",place:"향토 식당",tip:""},
+            {time:"14:00",icon:"♨️",activity:"온천·스파 힐링",place:"온천",tip:"피로 회복 최고"},
+            {time:"17:00",icon:"🌅",activity:"해넘이 감상",place:"전망 포인트",tip:"황금빛 노을"},
+          ]},
+          { day:3, title:"자연 마지막 & 귀경", schedule:[
+            {time:"08:00",icon:"🌄",activity:"해돋이 & 아침 산책",place:"전망대",tip:""},
+            {time:"10:00",icon:"☕",activity:"뷰 맛집 카페",place:"카페",tip:"자연 뷰 카페"},
+            {time:"12:00",icon:"🍱",activity:"점심 식사",place:"로컬 식당",tip:""},
+            {time:"15:00",icon:"🚌",activity:"귀경",place:"버스터미널",tip:""},
+          ]},
+        ],
+      },
+    };
+
+    /* ═══════════════ BUILD ITINERARY ═══════════════ */
+    const REGION_LABEL = {
+      seoul:"서울",busan:"부산 해운대",jeju:"제주",
+      gangwon_east:"강원 동해안(속초·강릉·양양)",chuncheon:"춘천·가평",
+      gyeonggi_south:"수원·화성",gyeonggi_north:"파주·고양",
+      jeonju:"전주",buan:"군산·부안",gyeongju:"경주",andong:"안동",
+      tongyeong:"통영·거제",yeosu:"여수·순천",chungnam:"공주·부여·태안",
+      chungbuk:"단양·충주",daegu:"대구",daejeon:"대전",
+      incheon:"인천·강화",gwangju:"광주·담양",ulsan:"울산",sejong:"세종·공주",
+    };
+
+    function buildItinerary(si, gun, personaKey, durationAns) {
+      const rk = getRegionKey(si, gun);
+      const regionData = rk ? REGION_ITINERARIES[rk] : null;
+
+      // 폴백: rk가 null이거나 REGION_ITINERARIES에 매핑된 데이터가 없는 경우
+      let baseData;
+      if (!rk || !regionData) {
+        // 자연 친화 페르소나 → generic_nature, 나머지 → generic_urban (또는 랜덤)
+        const naturePref = ['healing_seeker','thorough_explorer'];
+        const useNature = naturePref.includes(personaKey) || Math.random() < 0.5;
+        baseData = JSON.parse(JSON.stringify(useNature ? REGION_ITINERARIES.generic_nature : REGION_ITINERARIES.generic_urban));
+
+        // 사용자가 선택한 gun(우선) 또는 si 이름을 동적으로 prepending
+        const localName = gun || si;
+        if (localName) {
+          baseData.destination = `${localName} 맞춤 여행`;
+          baseData.days.forEach(day => {
+            day.schedule.forEach(item => {
+              // 이미 지역명이 포함되어 있지 않은 경우에만 prepend (중복 방지)
+              if (item.place && !item.place.includes(localName)) {
+                item.place = `${localName} ${item.place}`;
+              }
+              if (item.activity && !item.activity.includes(localName)) {
+                item.activity = `${localName} ${item.activity}`;
+              }
+            });
+          });
+        }
+        return trimItinerary(baseData, durationAns);
+      }
+
+      const customized = JSON.parse(JSON.stringify(regionData));
+
+      // 선택된 시군구로 destination 구체화
+      if (gun && si) {
+        const baseLabel = REGION_LABEL[rk] || "";
+        if (baseLabel && !baseLabel.includes(gun)) {
+          customized.destination = `${gun} 2박 3일`;
+        }
+      }
+
+      // 기간에 맞게 일정 트리밍
+      return trimItinerary(customized, durationAns);
+    }
+
+    /* ═══════════════ THEME → REGION MAPPING (18개) ═══════════════ */
+    const THEME_TO_REGION = {
+      "바다·해변":     { si:"제주특별자치도", gun:"제주시",    text:"제주특별자치도 제주시",   icon:"🏖️", desc:"에메랄드빛 바다와 해변" },
+      "동해 서핑":     { si:"강원특별자치도", gun:"양양군",    text:"강원특별자치도 양양군",   icon:"🏄", desc:"파도 타는 서퍼들의 성지" },
+      "서해 낙조":     { si:"충청남도",       gun:"태안군",    text:"충청남도 태안군",         icon:"🌅", desc:"황금빛 서해 낙조 명소" },
+      "감성 도시":     { si:"서울특별시",     gun:"마포구",    text:"서울특별시 마포구",       icon:"🏙️", desc:"트렌디한 핫플·카페 거리" },
+      "역사·유적":     { si:"경상북도",       gun:"경주시",    text:"경상북도 경주시",         icon:"🏛️", desc:"신라 천년 유적 도시" },
+      "한옥·전통":     { si:"전북특별자치도", gun:"전주시",    text:"전북특별자치도 전주시",   icon:"🏡", desc:"한옥마을·전통 미식 감성" },
+      "산·트레킹":     { si:"강원특별자치도", gun:"속초시",    text:"강원특별자치도 속초시",   icon:"⛰️", desc:"설악산·동해 절경 탐험" },
+      "숲·힐링":       { si:"강원특별자치도", gun:"춘천시",    text:"강원특별자치도 춘천시",   icon:"🌲", desc:"조용한 숲 속 힐링 여행" },
+      "온천·스파":     { si:"충청북도",       gun:"충주시",    text:"충청북도 충주시",         icon:"♨️", desc:"수안보 천연 온천 힐링" },
+      "섬 여행":       { si:"제주특별자치도", gun:"서귀포시",  text:"제주특별자치도 서귀포시", icon:"🏝️", desc:"서귀포·우도 섬 감성" },
+      "캠핑·글램핑":   { si:"경기도",         gun:"가평군",    text:"경기도 가평군",           icon:"⛺", desc:"수도권 근교 별빛 캠핑" },
+      "드라이브 코스": { si:"경상남도",       gun:"통영시",    text:"경상남도 통영시",         icon:"🚗", desc:"한려수도 바다 드라이브" },
+      "K-미식":        { si:"전라남도",       gun:"여수시",    text:"전라남도 여수시",         icon:"🍽️", desc:"여수 밤바다·해물찜" },
+      "야경·도심":     { si:"부산광역시",     gun:"해운대구",  text:"부산광역시 해운대구",     icon:"✨", desc:"광안대교·해운대 야경" },
+      "근대 역사":     { si:"전북특별자치도", gun:"군산시",    text:"전북특별자치도 군산시",   icon:"📷", desc:"근대 골목·레트로 감성" },
+      "문화·예술":     { si:"광주광역시",     gun:"동구",      text:"광주광역시 동구",         icon:"🎨", desc:"민주화 역사·예술의 거리" },
+      "겨울 스포츠":   { si:"강원특별자치도", gun:"평창군",    text:"강원특별자치도 평창군",   icon:"⛷️", desc:"알펜시아·휘닉스 스키장" },
+      "워터파크·리조트":{ si:"경기도",        gun:"용인시",    text:"경기도 용인시",           icon:"🎢", desc:"에버랜드·워터파크 놀이" },
+    };
+
+    /* ═══════════════ DURATION-AWARE ITINERARY TRIMMER ═══════════════ */
+    function trimItinerary(itinerary, durationAns) {
+      const copy = JSON.parse(JSON.stringify(itinerary));
+      if (durationAns === "a") {
+        // 당일치기: Day 1 핵심 5곳
+        const day1 = copy.days[0];
+        day1.schedule = day1.schedule.slice(0, 5);
+        day1.title = "당일 핵심 코스";
+        copy.days = [day1];
+        copy.destination = copy.destination.replace(/\d박 \d일/, "당일치기");
+        copy.theme = "핵심만 쏙쏙! 알차게 하루 즐기기";
+      } else if (durationAns === "b") {
+        // 1박 2일: Day 1 + 2
+        copy.days = copy.days.slice(0, 2);
+        copy.destination = copy.destination.replace(/\d박 \d일/, "1박 2일");
+      }
+      // c=2박3일, d=3박+ → 기존 3일 그대로
+      return copy;
+    }
+
+    /* ═══════════════ QUESTIONS ═══════════════ */
+    const BASE_QUESTIONS = [
+      { id:1, emoji:"🗺️", question:"가고 싶은 지역이 명확히 있으신가요?", subtitle:"지역 선택 또는 테마·분위기로 찾기", type:"location_branch" },
+      { id:2, emoji:"✨", question:"그곳에 가고 싶은 이유가 무엇인가요?", subtitle:"여행의 동기가 스타일을 결정해요", type:"choice",
+        options:[
+          {id:"a",emoji:"📸",label:"SNS 핫플 탐방",desc:"트렌디한 곳을 직접 눈으로 확인해요",tag:"트렌드"},
+          {id:"b",emoji:"💰",label:"가성비 여행",desc:"합리적인 비용으로 알차게 다녀요",tag:"스마트"},
+          {id:"c",emoji:"🌿",label:"자연과 힐링",desc:"자연 속에서 완전히 쉬고 싶어요",tag:"힐링"},
+          {id:"d",emoji:"😮",label:"일상 탈출·리셋",desc:"지치고 번아웃된 일상에서 벗어나요",tag:"리셋"},
+        ]},
+      { id:3, emoji:"👥", question:"이번 여행, 누구와 함께하나요?", subtitle:"동행자에 따라 여행 스타일이 달라질 수 있어요", type:"choice",
+        options:[
+          {id:"a",emoji:"🧍",label:"혼자",desc:"나만의 자유로운 페이스로 여행해요",tag:"솔로"},
+          {id:"b",emoji:"👫",label:"연인·배우자",desc:"둘만의 특별한 추억을 만들고 싶어요",tag:"커플"},
+          {id:"c",emoji:"👨‍👩‍👧",label:"가족",desc:"온 가족이 함께하는 즐거운 여행",tag:"가족"},
+          {id:"d",emoji:"🧑‍🤝‍🧑",label:"친구·모임",desc:"신나고 왁자지껄한 여행이 좋아요",tag:"친구"},
+        ]},
+      { id:4, emoji:"🚗", question:"주로 어떤 교통수단을 이용할 예정인가요?", subtitle:"교통수단에 맞춘 최적 동선을 짜드려요", type:"choice",
+        options:[
+          {id:"a",emoji:"🚌",label:"대중교통·도보",desc:"버스, 기차, 지하철로 천천히 다녀요",tag:"대중교통"},
+          {id:"b",emoji:"🚗",label:"자차·렌터카",desc:"자유롭게 더 많이 경험하고 싶어요",tag:"자차"},
+          {id:"c",emoji:"🚲",label:"자전거·킥보드",desc:"느리게, 구석구석 탐험해요",tag:"친환경"},
+          {id:"d",emoji:"🚕",label:"택시·카셰어링",desc:"편하게 이동하는 것이 좋아요",tag:"편의"},
+        ]},
+      { id:5, emoji:"📅", question:"여행 기간은 어떻게 계획하고 있나요?", subtitle:"기간에 따라 최적 일정을 구성해드려요", type:"choice",
+        options:[
+          {id:"a",emoji:"⚡",label:"당일치기",desc:"빠르게 핵심만 경험하고 돌아와요",tag:"당일"},
+          {id:"b",emoji:"🌙",label:"1박 2일",desc:"알차고 빠른 짧은 여행이 좋아요",tag:"1박"},
+          {id:"c",emoji:"🌟",label:"2박 3일",desc:"여유롭게 충분히 즐기고 싶어요",tag:"2박"},
+          {id:"d",emoji:"✈️",label:"3박 이상",desc:"깊이 있게 오래 머물고 싶어요",tag:"장기"},
+        ]},
+      { id:6, emoji:"🌍", question:"여행에서 가장 중요한 것은 무엇인가요?", subtitle:"당신의 여행 핵심 가치를 선택해주세요", type:"choice",
+        options:[
+          {id:"a",emoji:"🍽️",label:"맛집 탐방",desc:"지역 음식 문화를 깊게 경험하고 싶어요",tag:"미식"},
+          {id:"b",emoji:"🏔️",label:"자연·액티비티",desc:"활동적인 새로운 경험을 즐겨요",tag:"탐험"},
+          {id:"c",emoji:"🏛️",label:"문화·역사",desc:"그 지역의 이야기와 역사가 궁금해요",tag:"문화"},
+          {id:"d",emoji:"📸",label:"감성·인스타",desc:"아름다운 풍경과 분위기를 담고 싶어요",tag:"감성"},
+        ]},
+      { id:7, emoji:"🚫", question:"절대 피하고 싶은 여행 요소는?", subtitle:"편안한 여행을 위해 파악해요", type:"choice",
+        options:[
+          {id:"a",emoji:"👥",label:"인파·혼잡",desc:"사람 많은 곳은 지치고 싫어요",tag:"조용한"},
+          {id:"b",emoji:"💸",label:"비싼 물가",desc:"예산이 초과되면 스트레스 받아요",tag:"알뜰"},
+          {id:"c",emoji:"🏃",label:"빡빡한 일정",desc:"너무 바쁘게 다니는 것은 싫어요",tag:"여유"},
+          {id:"d",emoji:"🔊",label:"소음·번잡",desc:"조용하고 차분한 환경을 선호해요",tag:"조용"},
+        ]},
+    ];
+    const TOTAL_Q = BASE_QUESTIONS.length;
+
+    /* ═══════════════ PERSONAS (여행 MBTI) ═══════════════ */
+    const PERSONAS = {
+      romantic_gourmet:{ key:"romantic_gourmet", emoji:"🥂", name:"낭만 미식 감성러", mbtiTag:"RFEEL", subtitle:"입과 눈이 모두 행복한 여행자", cardClass:"persona-card-romantic",
+        btnGradient:"linear-gradient(135deg,#831843,#be185d)", accentColor:"#be185d",
+        description:"맛있는 음식과 아름다운 풍경이 만나는 곳이라면 어디든 달려가는 당신. 미슐랭 가이드보다 현지인 추천 골목 식당을 더 신뢰하며, 한 끼 식사가 하나의 이야기가 됩니다.",
+        mbtiIntro:"당신은 감성과 미식을 동시에 사랑하는 낭만 미식 감성러예요!",
+        keywords:["#미식","#감성","#로맨틱"], traits:["🍽️ 현지 맛집 탐방","🌹 로맨틱한 분위기","📸 감성 사진","🍷 좋은 식재료"],
+        stats:{activity:40,culture:65,relaxation:70,budget:65}, hashtags:"#미식여행 #로맨틱 #감성숙소 #로컬맛집",
+        color:"#be185d", moodBg:"linear-gradient(135deg,#fff1f2 0%,#fce7f3 60%,#fbcfe8 100%)" },
+      thorough_explorer:{ key:"thorough_explorer", emoji:"🧭", name:"갓생 사는 액티비티 마스터", mbtiTag:"APLAN", subtitle:"준비된 자만이 최고의 여행을 한다", cardClass:"persona-card-explorer",
+        btnGradient:"linear-gradient(135deg,#064e3b,#047857)", accentColor:"#047857",
+        description:"여행 한 달 전부터 스프레드시트를 펼치고 동선을 최적화하는 당신. 모든 관광지의 운영 시간과 주차 정보를 꿰뚫고 있으며, 하루에 남들보다 2배 더 많은 곳을 방문합니다.",
+        mbtiIntro:"계획도 갓생, 실행도 갓생 — 당신은 갓생 사는 액티비티 마스터예요!",
+        keywords:["#계획형","#탐험가","#알찬일정"], traits:["📋 상세 일정 계획","🗺️ 지도 마스터","⏱️ 시간 최적화","📚 현지 정보 수집"],
+        stats:{activity:85,culture:80,relaxation:30,budget:50}, hashtags:"#계획여행 #탐험 #알찬일정 #관광지정복",
+        color:"#047857", moodBg:"linear-gradient(135deg,#ecfdf5 0%,#d1fae5 60%,#a7f3d0 100%)" },
+      healing_seeker:{ key:"healing_seeker", emoji:"🌿", name:"조용한 숲속의 사색가", mbtiTag:"QUIET", subtitle:"진정한 쉼을 아는 여행자", cardClass:"persona-card-healer",
+        btnGradient:"linear-gradient(135deg,#1e3a5f,#2563eb)", accentColor:"#2563eb",
+        description:"여행은 일상으로부터의 완전한 해방. 빡빡한 관광 일정보다 숙소 창문 밖 풍경을 바라보며 마시는 커피 한 잔이 더 소중한 당신. 느리게, 그리고 깊게 여행합니다.",
+        mbtiIntro:"사람 많은 곳을 피하고 싶은 당신, 조용한 숲속의 사색가예요!",
+        keywords:["#힐링","#고요함","#느린여행"], traits:["🛋️ 프리미엄 숙소","☕ 여유로운 카페","🌊 자연 힐링","📖 독서·명상"],
+        stats:{activity:25,culture:45,relaxation:95,budget:60}, hashtags:"#힐링여행 #조용한여행 #느린여행 #나만의시간",
+        color:"#2563eb", moodBg:"linear-gradient(135deg,#eff6ff 0%,#dbeafe 60%,#bfdbfe 100%)" },
+      culture_hunter:{ key:"culture_hunter", emoji:"🏛️", name:"역사 탐구 문화 탐험가", mbtiTag:"HISTO", subtitle:"모든 골목에 역사가 있다", cardClass:"persona-card-culture",
+        btnGradient:"linear-gradient(135deg,#78350f,#b45309)", accentColor:"#b45309",
+        description:"유명 관광지보다 현지 박물관, 전통 시장, 오래된 골목길이 더 설레는 당신. 여행지의 역사와 이야기를 알고 방문하면 모든 경험이 두 배로 풍요로워집니다.",
+        mbtiIntro:"당신은 모든 골목에서 이야기를 발견하는 역사 탐구 문화 탐험가예요!",
+        keywords:["#문화탐구","#역사여행","#골목탐방"], traits:["🏛️ 박물관·유적지","📜 현지 역사 공부","🎨 전통 예술·공예","🗺️ 골목 탐방"],
+        stats:{activity:60,culture:95,relaxation:50,budget:45}, hashtags:"#문화여행 #역사탐방 #박물관 #전통시장",
+        color:"#b45309", moodBg:"linear-gradient(135deg,#fffbeb 0%,#fef3c7 60%,#fde68a 100%)" },
+      social_butterfly:{ key:"social_butterfly", emoji:"🦋", name:"소셜 핫플 헌터", mbtiTag:"TREND", subtitle:"트렌드를 먼저 읽는 여행자", cardClass:"persona-card-social",
+        btnGradient:"linear-gradient(135deg,#4c1d95,#7c3aed)", accentColor:"#7c3aed",
+        description:"인스타에서 봤던 그 핫플을 직접 가보고, 현지인 추천 맛집을 탐방하는 것이 최고의 경험! 트렌디한 공간과 새로운 만남이 여행의 핵심인 당신입니다.",
+        mbtiIntro:"당신은 핫플을 누구보다 먼저 찾아내는 소셜 핫플 헌터예요!",
+        keywords:["#소셜","#핫플","#트렌드"], traits:["📸 SNS 핫플 탐방","🎉 현지 이벤트 참여","🍻 나이트라이프","🧑‍🤝‍🧑 새로운 만남"],
+        stats:{activity:75,culture:65,relaxation:40,budget:55}, hashtags:"#소셜여행 #핫플 #트렌드 #인스타감성",
+        color:"#7c3aed", moodBg:"linear-gradient(135deg,#fdf4ff 0%,#ede9fe 60%,#ddd6fe 100%)" },
+      smart_budget:{ key:"smart_budget", emoji:"💡", name:"가성비 스마트 여행러", mbtiTag:"SMART", subtitle:"적은 예산으로 최대의 경험을", cardClass:"persona-card-budget",
+        btnGradient:"linear-gradient(135deg,#134e4a,#0f766e)", accentColor:"#0f766e",
+        description:"가성비의 달인! 얼리버드 예약부터 무료 관광지 정보까지 모두 꿰뚫고 있는 당신. 적은 예산으로도 고급 여행자보다 훨씬 풍요로운 경험을 만들어냅니다.",
+        mbtiIntro:"당신은 한 푼도 아깝지 않게 최대 경험을 뽑아내는 가성비 스마트 여행러예요!",
+        keywords:["#가성비","#스마트여행","#알뜰"], traits:["💰 얼리버드 예약","🗺️ 무료 관광지","🚌 대중교통 활용","🛒 현지 마트 쇼핑"],
+        stats:{activity:65,culture:60,relaxation:55,budget:20}, hashtags:"#알뜰여행 #가성비 #스마트트래블 #저예산",
+        color:"#0f766e", moodBg:"linear-gradient(135deg,#f0fdfa 0%,#ccfbf1 60%,#99f6e4 100%)" },
+    };
+
+    function determinePersona(answers) {
+      const s = { romantic_gourmet:0, thorough_explorer:0, healing_seeker:0, culture_hunter:0, social_butterfly:0, smart_budget:0 };
+      const [,q1,q2,q3,q4,q5,q6] = answers; // q1=motivation q2=companions q3=transport q4=duration q5=style q6=avoid
+      // motivation
+      if(q1==="a"){s.social_butterfly+=3;s.romantic_gourmet+=1;}
+      if(q1==="b"){s.smart_budget+=3;s.thorough_explorer+=1;}
+      if(q1==="c"){s.healing_seeker+=3;s.culture_hunter+=1;}
+      if(q1==="d"){s.healing_seeker+=2;s.romantic_gourmet+=1;}
+      // companions
+      if(q2==="a"){s.healing_seeker+=2;s.culture_hunter+=2;}
+      if(q2==="b"){s.romantic_gourmet+=3;s.healing_seeker+=1;}
+      if(q2==="c"){s.smart_budget+=2;s.thorough_explorer+=1;}
+      if(q2==="d"){s.social_butterfly+=3;s.thorough_explorer+=1;}
+      // transport
+      if(q3==="a"){s.smart_budget+=2;s.culture_hunter+=2;}
+      if(q3==="b"){s.thorough_explorer+=3;s.social_butterfly+=1;}
+      if(q3==="c"){s.healing_seeker+=2;s.smart_budget+=1;}
+      if(q3==="d"){s.romantic_gourmet+=2;s.social_butterfly+=1;}
+      // duration
+      if(q4==="a"){s.smart_budget+=2;s.thorough_explorer+=1;}
+      if(q4==="b"){s.thorough_explorer+=2;s.social_butterfly+=1;}
+      if(q4==="c"){s.romantic_gourmet+=2;s.healing_seeker+=2;}
+      if(q4==="d"){s.healing_seeker+=3;s.culture_hunter+=2;}
+      // travel style
+      if(q5==="a"){s.romantic_gourmet+=3;s.smart_budget+=1;}
+      if(q5==="b"){s.thorough_explorer+=3;s.healing_seeker+=1;}
+      if(q5==="c"){s.culture_hunter+=3;s.thorough_explorer+=1;}
+      if(q5==="d"){s.social_butterfly+=3;s.romantic_gourmet+=2;}
+      // avoid
+      if(q6==="a"){s.healing_seeker+=2;s.culture_hunter+=1;}
+      if(q6==="b"){s.smart_budget+=3;s.thorough_explorer+=1;}
+      if(q6==="c"){s.healing_seeker+=2;s.romantic_gourmet+=1;}
+      if(q6==="d"){s.healing_seeker+=3;s.culture_hunter+=1;}
+      return PERSONAS[Object.entries(s).sort((a,b)=>b[1]-a[1])[0][0]];
+    }
+
+    /* ═══════════════ 기상청 생활기상지수 (Lovable Cloud Edge Function 연동) ═══════════════ */
+    // 자외선지수(0~11+) / 대기정체지수(0~100, 높을수록 정체) / 체감온도(°C, 여름철)
+    const FALLBACK_WEATHER = { uv: 5, airDiffusion: 50, sensibleTemp: 22, source: 'fallback' };
+
+    const SUPABASE_FN_URL = "https://nczugnphkijizkkzyyps.supabase.co/functions/v1/get-weather-index";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5jenVnbnBoa2lqaXpra3p5eXBzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY2MjU1OTAsImV4cCI6MjA5MjIwMTU5MH0._z9PLEY1NCrYTB-ndabefVwgyOsOcVt-pYClWXwTGq0";
+
+    // 시·군·구별 5분 캐시 (앱 세션 내)
+    const _weatherCache = new Map();
+    async function fetchWeatherIndex(gun, si) {
+      const key = `${si}|${gun}`;
+      const now = Date.now();
+      const cached = _weatherCache.get(key);
+      if (cached && (now - cached.at) < 5 * 60 * 1000) return cached.data;
+      try {
+        const res = await fetch(SUPABASE_FN_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': SUPABASE_ANON_KEY,
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+          },
+          body: JSON.stringify({ gun: gun || '', si: si || '' }),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        _weatherCache.set(key, { at: now, data });
+        return data;
+      } catch (err) {
+        console.warn('[weather] fetch failed, using fallback:', err);
+        return FALLBACK_WEATHER;
+      }
+    }
+
+    /* ═══════════════ 페르소나별 날씨 맞춤 조언 (getPersonaTip과 독립) ═══════════════ */
+    function getWeatherAdvice(personaKey, weatherData) {
+      if (!personaKey || !weatherData) return null;
+      if (weatherData.source === 'fallback') return null;
+      const { uv = 0, airDiffusion = 0, sensibleTemp = 0 } = weatherData;
+
+      // 사색가 — 대기정체가 낮으면(공기 좋음) 산책 권장
+      if (personaKey === 'healing_seeker' && airDiffusion <= 50) {
+        return { icon: '🌿', text: '대기 확산이 원활해요! 예정된 숲길을 더 천천히 걸으며 깊게 호흡해보세요.' };
+      }
+      // 사색가 — 정체가 심하면 실내 추천
+      if (personaKey === 'healing_seeker' && airDiffusion >= 75) {
+        return { icon: '🏞️', text: '오늘은 대기 정체가 심해요. 사찰·북카페 등 실내 힐링 공간을 추천드려요.' };
+      }
+      // 소셜 핫플 헌터 — 자외선이 강하면 실내 동선
+      if (personaKey === 'social_butterfly' && uv >= 6) {
+        return { icon: '☀️', text: '자외선이 강해요! 실내 팝업스토어와 카페 위주의 동선을 추천드려요.' };
+      }
+      // 낭만 미식가 — 체감온도가 높으면 신선식품 주의
+      if (personaKey === 'romantic_gourmet' && sensibleTemp >= 28) {
+        return { icon: '🍱', text: '체감온도가 높아요! 신선한 해산물·조리된 음식 위주로 즐겨보세요.' };
+      }
+      // 낭만 미식가 — 적당하면 야외 다이닝 추천
+      if (personaKey === 'romantic_gourmet' && sensibleTemp >= 18 && sensibleTemp < 28) {
+        return { icon: '🍷', text: '야외 다이닝하기 딱 좋은 날씨예요. 루프탑 레스토랑·테라스 카페 추천!' };
+      }
+      // 자외선 매우 높음 — 모든 페르소나 공통 경고
+      if (uv >= 8) {
+        return { icon: '🧴', text: '자외선이 매우 강해요! 자외선 차단제 필수, 모자·선글라스 챙기세요.' };
+      }
+      return null;
+    }
+
+    /* ═══════════════ 페르소나별 맞춤 팁 시스템 ═══════════════ */
+    function getPersonaTip(personaKey, item) {
+      const combined = ((item.activity || '') + ' ' + (item.place || '')).toLowerCase();
+      const has = (...kws) => kws.some(k => combined.includes(k));
+
+      const tipFns = {
+        smart_budget: () => {
+          if (has('공원','해변','낙산','해수욕장','산책')) return '🆓 입장 무료 — 도시락 지참 추천';
+          if (has('시장','마트','골목')) return '💰 현금 결제 시 추가 할인 가능';
+          if (has('버스','기차','역','터미널','itx','ktx')) return '🎟️ 교통패스로 비용 절감';
+          if (has('주차','드라이브','자차')) return '🅿️ 공영주차장 네이버 사전 검색';
+          if (has('식당','맛집','점심','저녁','밥','국밥','비빔')) return '🍱 런치 세트 or 정식 메뉴 추천';
+          if (has('카페','커피')) return '☕ 브런치 세트로 가성비 UP';
+          if (has('케이블카','유람선','페리','보트')) return '🎫 사전 인터넷 예매 시 할인';
+          return '💡 얼리버드 할인 & 무료 입장 정보 사전 검색';
+        },
+        romantic_gourmet: () => {
+          if (has('식당','맛집','골목','점심','저녁','밥','회','찜','탕','구이')) return '🍽️ 웨이팅 앱(캐치테이블) 사전 예약';
+          if (has('카페','커피','브런치')) return '☕ 시그니처 음료 + 디저트 페어링';
+          if (has('시장','포차','야시장')) return '🛒 재래시장 먹거리 코스 추천';
+          if (has('야경','낙조','노을','뷰')) return '📸 골든아워 20분 전 도착 추천';
+          if (has('한옥','감성','카페거리')) return '🌹 커플 투어 감성 스팟 체크';
+          return '🥂 현지인 추천 숨은 맛집 탐방';
+        },
+        healing_seeker: () => {
+          if (has('산','숲','공원','수목원','트레킹','등산')) return '🌿 이른 아침 방문 시 고요함 극대화';
+          if (has('카페','커피')) return '📖 책 한 권과 함께 느긋하게 머물기';
+          if (has('온천','스파','족욕')) return '♨️ 황토·탄산 코스 연속 체험 추천';
+          if (has('숙소','체크인','펜션','캠핑')) return '🛋️ 조기 체크인 여부 사전 문의';
+          if (has('해수욕장','해변','해안')) return '🌊 비수기 방문 시 조용한 힐링 가능';
+          return '🌙 일정 사이 최소 1시간 여유 확보 추천';
+        },
+        thorough_explorer: () => {
+          if (has('박물관','유적','관람','전시')) return '📋 사전 예약 필수 + 오디오 가이드 추천';
+          if (has('식당','맛집','점심')) return '⏱️ 피크 전 11:30 입장으로 웨이팅 회피';
+          if (has('케이블카','유람선','페리')) return '🎟️ 현장 대기 없이 앱 사전 예매';
+          if (has('주차','드라이브')) return '🅿️ 구글맵 실시간 주차 상황 확인';
+          if (has('산','등산','트레킹')) return '🗺️ 탐방 예약제 여부 전날 확인 필수';
+          return '🗓️ 구글맵 오프라인 저장 후 방문 권장';
+        },
+        culture_hunter: () => {
+          if (has('박물관','유적','역사','암각화','왕릉')) return '📜 방문 전 관련 역사 유튜브 10분 시청';
+          if (has('사찰','절','서원','향교')) return '🙏 합장 인사 & 정숙 예절 준수';
+          if (has('시장','골목','거리')) return '🏺 지역 전통 공예품 vs 관광 기념품 구별법';
+          if (has('마을','한옥','민속')) return '🏡 주민 생활 공간 배려, 조용히 탐방';
+          if (has('공연','탈춤','문화')) return '🎭 정기 공연 시간 사전 확인 필수';
+          return '📚 현지 스토리텔러 투어 or 큐레이터 해설 추천';
+        },
+        social_butterfly: () => {
+          if (has('카페','핫플','거리')) return '📸 인생샷 → #여행스타그램 #감성카페';
+          if (has('야경','낙조','뷰','전망')) return '🎬 릴스용 타임랩스 촬영 추천';
+          if (has('시장','야시장','포차','먹거리')) return '🍜 푸드 리뷰 릴스 최적 촬영지';
+          if (has('해수욕장','해변','바다')) return '🌊 드론 촬영 가능 여부 사전 확인';
+          if (has('마을','벽화','골목')) return '🖼️ 포토존 인스타 해시태그 검색 후 방문';
+          return '✨ 구도 잡기 좋은 포토존 구글 이미지 검색';
+        },
+      };
+
+      const fn = tipFns[personaKey];
+      return fn ? fn() : null;
+    }
+
+    /* ═══════════════ PLACE ROW WITH MAP DEEPLINKS ═══════════════ */
+    function PlaceRow({ place, si, gun }) {
+      const naverUrl = makeNaverMapUrl(place, si, gun);
+      const kakaoUrl = makeKakaoMapUrl(place, si, gun);
+      // 모바일 앱 딥링크 (앱이 없으면 웹으로 fallback)
+      const handleNaver = (e) => {
+        e.preventDefault();
+        // 모바일이면 앱 딥링크 시도 후 웹으로 fallback
+        const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+        if (isMobile) {
+          const appUrl = makeNaverMapAppUrl(place, si, gun);
+          const start = Date.now();
+          const timer = setTimeout(() => {
+            if (Date.now() - start < 2000) window.open(naverUrl, "_blank");
+          }, 800);
+          try {
+            window.location.href = appUrl;
+            setTimeout(() => { if (Date.now() - start >= 800) clearTimeout(timer); }, 1200);
+          } catch(_) { clearTimeout(timer); window.open(naverUrl, "_blank"); }
+        } else {
+          window.open(naverUrl, "_blank", "noopener,noreferrer");
+        }
+      };
+      const handleKakao = (e) => {
+        e.preventDefault();
+        const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+        if (isMobile) {
+          const appUrl = makeKakaoMapAppUrl(place, si, gun);
+          const start = Date.now();
+          const timer = setTimeout(() => {
+            if (Date.now() - start < 2000) window.open(kakaoUrl, "_blank");
+          }, 800);
+          try {
+            window.location.href = appUrl;
+            setTimeout(() => { if (Date.now() - start >= 800) clearTimeout(timer); }, 1200);
+          } catch(_) { clearTimeout(timer); window.open(kakaoUrl, "_blank"); }
+        } else {
+          window.open(kakaoUrl, "_blank", "noopener,noreferrer");
+        }
+      };
+
+      return (
+        <div className="place-row" style={{ position:"relative" }}>
+          <i className="fa-solid fa-location-dot text-indigo-300" style={{ fontSize:11 }}></i>
+          <span className="place-name" title={place}>{place}</span>
+          {/* 직접 딥링크 버튼 — 클릭 즉시 지도 연결 */}
+          <a href={naverUrl} target="_blank" rel="noopener noreferrer"
+            className="map-btn map-btn-naver" title={`네이버 지도: ${place}`}
+            onClick={handleNaver}>
+            <i className="fa-solid fa-map-location-dot" style={{fontSize:9}}></i>
+            <span>네이버</span>
+          </a>
+          <a href={kakaoUrl} target="_blank" rel="noopener noreferrer"
+            className="map-btn map-btn-kakao" title={`카카오맵: ${place}`}
+            onClick={handleKakao}>
+            <i className="fa-solid fa-map" style={{fontSize:9}}></i>
+            <span>카카오</span>
+          </a>
+        </div>
+      );
+    }
+
+    /* ═══════════════ PROGRESS BAR ═══════════════ */
+    function ProgressBar({ current, total }) {
+      const pct = Math.round(((current + 1) / total) * 100);
+      return (
+        <div className="w-full px-1 pt-4 pb-1">
+          <div className="flex justify-between items-center mb-1.5">
+            <span className="text-xs font-bold text-gray-400 uppercase tracking-widest">진행률</span>
+            <span className="text-xs font-bold text-indigo-500">{pct}%</span>
+          </div>
+          <div className="h-2.5 bg-white/50 rounded-full overflow-hidden backdrop-blur-sm">
+            <div className="h-full rounded-full progress-fill" style={{ width:`${pct}%` }} />
+          </div>
+          <div className="flex justify-between mt-2">
+            {Array.from({length:total}).map((_,i) => (
+              <div key={i} className={`h-2 w-2 rounded-full transition-all duration-500 ${i < current ? "bg-indigo-500 scale-125 shadow-sm shadow-indigo-300":"bg-white/60"}`} />
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    /* ═══════════════ LOCATION QUESTION (분기형) ═══════════════ */
+    function LocationQuestion({ answer, onAnswer, onAdvance }) {
+      const [mode, setMode]       = useState(answer?.mode || "ask");
+      const [si, setSi]           = useState(answer?.si || "");
+      const [gun, setGun]         = useState(answer?.gun || "");
+      const [selectedTheme, setSelectedTheme] = useState(answer?.theme || null);
+      const siList  = Object.keys(REGIONS);
+      const gunList = si ? REGIONS[si] : [];
+
+      useEffect(() => {
+        if (mode === "region" && si && gun) {
+          onAnswer({ si, gun, text:`${si} ${gun}`, mode:"region" });
+        }
+      }, [si, gun, mode]);
+
+      const handleThemeSelect = (themeName) => {
+        if (selectedTheme) return; // 중복 클릭 방지
+        const rd = THEME_TO_REGION[themeName];
+        if (!rd) return;
+        setSelectedTheme(themeName);
+        onAnswer({ ...rd, mode:"theme", theme:themeName }, true); // true = autoAdvance
+      };
+
+      if (mode === "ask") {
+        return (
+          <div className="card-enter">
+            <div className="text-center mb-5">
+              <span className="inline-flex items-center gap-2 bg-indigo-50/80 text-indigo-600 text-xs font-bold px-4 py-1.5 rounded-full backdrop-blur-sm">
+                <i className="fa-solid fa-location-dot text-indigo-400"></i>
+                질문 1 / {TOTAL_Q} — 여행지 설정
+              </span>
+            </div>
+            <div className="glass-card rounded-3xl p-7 shadow-xl mb-4">
+              <div className="text-5xl mb-4 text-center float-anim">🗺️</div>
+              <h2 className="text-xl font-extrabold text-gray-900 text-center leading-tight mb-2">가고 싶은 지역이<br/>명확히 있으신가요?</h2>
+              <p className="text-xs text-gray-400 text-center mb-6">지역을 모르셔도 괜찮아요 — 테마 아이콘으로 추천받아요</p>
+              <div className="flex flex-col gap-3">
+                <button onClick={()=>setMode("region")}
+                  className="option-btn w-full text-left px-5 py-4 rounded-2xl flex items-center gap-4">
+                  <span className="text-2xl flex-shrink-0">📍</span>
+                  <div className="flex-1">
+                    <div className="font-bold text-sm text-gray-800">네, 지역이 있어요</div>
+                    <div className="text-xs text-gray-400 mt-0.5">시·도 / 시·군·구 직접 선택하기</div>
+                  </div>
+                  <span className="tag bg-indigo-50 text-indigo-500 flex-shrink-0">지역 선택</span>
+                </button>
+                <button onClick={()=>setMode("theme")}
+                  className="option-btn w-full text-left px-5 py-4 rounded-2xl flex items-center gap-4">
+                  <span className="text-2xl flex-shrink-0">🧭</span>
+                  <div className="flex-1">
+                    <div className="font-bold text-sm text-gray-800">아직 모르겠어요</div>
+                    <div className="text-xs text-gray-400 mt-0.5">테마·분위기로 지역 추천받기</div>
+                  </div>
+                  <span className="tag bg-indigo-50 text-indigo-500 flex-shrink-0">테마 선택</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      if (mode === "theme") {
+        return (
+          <div className="card-enter">
+            <div className="text-center mb-5">
+              <span className="inline-flex items-center gap-2 bg-indigo-50/80 text-indigo-600 text-xs font-bold px-4 py-1.5 rounded-full backdrop-blur-sm">
+                <i className="fa-solid fa-compass text-indigo-400"></i>
+                질문 1 / {TOTAL_Q} — 테마 선택
+              </span>
+            </div>
+            <div className="glass-card rounded-3xl p-7 shadow-xl mb-4">
+              <div className="text-5xl mb-4 text-center float-anim">🧭</div>
+              <h2 className="text-xl font-extrabold text-gray-900 text-center leading-tight mb-2">어떤 분위기의<br/>여행을 원하세요?</h2>
+              <p className="text-xs text-gray-400 text-center mb-6">아이콘을 클릭하면 딱 맞는 지역으로 자동 연결돼요</p>
+              <div className="grid grid-cols-2 gap-2.5">
+                {Object.entries(THEME_TO_REGION).map(([name, data]) => {
+                  const isSelected = selectedTheme === name;
+                  return (
+                    <button key={name}
+                      onClick={()=>handleThemeSelect(name)}
+                      disabled={!!selectedTheme}
+                      className={`option-btn p-3.5 rounded-2xl flex flex-col items-center gap-1.5 text-center transition-all ${isSelected ? "selected" : ""}`}>
+                      <span className="text-3xl">{isSelected ? "✅" : data.icon}</span>
+                      <span className={`font-bold text-xs leading-tight ${isSelected ? "text-white" : "text-gray-800"}`}>{name}</span>
+                      <span className={`text-xs font-medium leading-tight ${isSelected ? "text-white/75" : "text-gray-400"}`}>{data.desc}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              {!selectedTheme && (
+                <button onClick={()=>setMode("ask")} className="w-full mt-4 text-xs text-gray-400 hover:text-gray-600 text-center py-2 transition-colors">
+                  <i className="fa-solid fa-chevron-left mr-1"></i>지역 직접 선택으로
+                </button>
+              )}
+              {selectedTheme && (
+                <div className="mt-4 flex items-center justify-center gap-2 text-indigo-500 text-xs font-bold animate-pulse">
+                  <i className="fa-solid fa-circle-check"></i> 선택 완료! 다음 질문으로 이동 중...
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      }
+
+      // mode === "region"
+      return (
+        <div className="card-enter">
+          <div className="text-center mb-5">
+            <span className="inline-flex items-center gap-2 bg-indigo-50/80 text-indigo-600 text-xs font-bold px-4 py-1.5 rounded-full backdrop-blur-sm">
+              <i className="fa-solid fa-location-dot text-indigo-400"></i>
+              질문 1 / {TOTAL_Q} — 여행지 설정
+            </span>
+          </div>
+          <div className="glass-card rounded-3xl p-7 shadow-xl mb-4">
+            <div className="text-5xl mb-4 text-center float-anim">🗺️</div>
+            <h2 className="text-xl font-extrabold text-gray-900 text-center leading-tight mb-2">어디로 여행을 떠나고 싶으신가요?</h2>
+            <p className="text-xs text-gray-400 text-center mb-6">전국 17개 시도·250여 시군구 · 한국관광 데이터랩 기반</p>
+            <div className="space-y-3">
+              <div>
+                <label className="block text-xs font-bold text-gray-600 mb-1.5 ml-1"><i className="fa-solid fa-map mr-1.5 text-indigo-400"></i>시·도 선택</label>
+                <select className="loc-select" value={si} onChange={e=>{setSi(e.target.value);setGun("");}}>
+                  <option value="">-- 시·도를 선택해주세요 --</option>
+                  {siList.map(s=><option key={s} value={s}>{s}</option>)}
+                </select>
+              </div>
+              {si && (
+                <div className="pop-in">
+                  <label className="block text-xs font-bold text-gray-600 mb-1.5 ml-1"><i className="fa-solid fa-map-pin mr-1.5 text-indigo-400"></i>시·군·구 선택</label>
+                  <select className="loc-select" value={gun} onChange={e=>setGun(e.target.value)}>
+                    <option value="">-- 시·군·구를 선택해주세요 --</option>
+                    {gunList.map(g=><option key={g} value={g}>{g}</option>)}
+                  </select>
+                </div>
+              )}
+              {si && gun && (
+                <div className="pop-in flex items-center gap-2 p-3 bg-indigo-50/80 rounded-2xl border border-indigo-100">
+                  <i className="fa-solid fa-circle-check text-indigo-500"></i>
+                  <span className="text-sm font-bold text-indigo-700">{si} {gun}</span>
+                  <span className="text-xs text-indigo-400 ml-auto">선택 완료 ✓</span>
+                </div>
+              )}
+              {!(si && gun) && <p className="text-center text-xs text-gray-300 pt-2">시·도 → 시·군·구 순서로 선택해주세요</p>}
+            </div>
+            <button onClick={()=>setMode("ask")} className="w-full mt-4 text-xs text-gray-400 hover:text-gray-600 text-center py-2 transition-colors">
+              <i className="fa-solid fa-chevron-left mr-1"></i>처음으로 돌아가기
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    /* ═══════════════ OPTION BUTTON ═══════════════ */
+    function OptionButton({ option, selected, onClick }) {
+      return (
+        <button onClick={onClick}
+          className={`option-btn w-full text-left px-5 py-4 rounded-2xl flex items-center gap-4 ${selected?"selected":""}`}>
+          <span className="text-2xl flex-shrink-0">{option.emoji}</span>
+          <div className="flex-1 min-w-0">
+            <div className={`font-bold text-sm ${selected?"text-white":"text-gray-800"}`}>{option.label}</div>
+            <div className={`opt-desc text-xs mt-0.5 truncate ${selected?"":"text-gray-400"}`}>{option.desc}</div>
+          </div>
+          <span className={`opt-tag tag flex-shrink-0 ${selected?"":"bg-indigo-50 text-indigo-500"}`}>{option.tag}</span>
+        </button>
+      );
+    }
+
+    /* ═══════════════ CHOICE QUESTION ═══════════════ */
+    function ChoiceQuestion({ question, qIndex, onAnswer, answers }) {
+      const selected = answers[qIndex];
+      return (
+        <div className="card-enter">
+          <div className="text-center mb-5">
+            <span className="inline-flex items-center gap-2 bg-indigo-50/80 text-indigo-600 text-xs font-bold px-4 py-1.5 rounded-full backdrop-blur-sm">
+              <i className="fa-solid fa-circle-question text-indigo-400"></i>
+              질문 {qIndex + 1} / {TOTAL_Q}
+            </span>
+          </div>
+          <div className="glass-card rounded-3xl p-7 shadow-xl mb-4">
+            <div className="text-5xl mb-4 text-center float-anim">{question.emoji}</div>
+            <h2 className="text-xl font-extrabold text-gray-900 text-center leading-tight mb-2">{question.question}</h2>
+            <p className="text-xs text-gray-400 text-center mb-6">{question.subtitle}</p>
+            <div className="flex flex-col gap-3">
+              {question.options.map(opt=>(
+                <OptionButton key={opt.id} option={opt} selected={selected===opt.id}
+                  onClick={()=>onAnswer(qIndex,opt.id)} />
+              ))}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    /* ═══════════════ STAT BAR ═══════════════ */
+    function StatBar({ label, value }) {
+      return (
+        <div className="mb-3">
+          <div className="flex justify-between items-center mb-1">
+            <span className="text-xs font-semibold text-white/80">{label}</span>
+            <span className="text-xs font-bold text-white">{value}%</span>
+          </div>
+          <div className="h-2 bg-white/20 rounded-full overflow-hidden">
+            <div className="h-full rounded-full bg-white/70 transition-all duration-1000" style={{width:`${value}%`}} />
+          </div>
+        </div>
+      );
+    }
+
+    /* ═══════════════ PERSONA CARD ═══════════════ */
+    function PersonaCard({ persona, location, cardRef }) {
+      return (
+        <div ref={cardRef} className={`${persona.cardClass} rounded-3xl p-7 text-white shadow-2xl relative overflow-hidden`}>
+          <div className="absolute -top-12 -right-12 w-44 h-44 bg-white/5 rounded-full spin-slow" />
+          <div className="absolute -bottom-8 -left-8 w-32 h-32 bg-white/5 rounded-full" />
+          <div className="relative z-10">
+            <div className="flex items-center gap-2 mb-4 flex-wrap">
+              <span className="stat-badge text-xs font-bold px-3 py-1.5 rounded-full">✈️ 여행 MBTI</span>
+              {location && <span className="stat-badge text-xs font-bold px-3 py-1.5 rounded-full">📍 {location}</span>}
+            </div>
+            {/* MBTI reveal */}
+            <div className="bg-white/15 rounded-2xl p-4 mb-5 text-center border border-white/20">
+              <p className="text-white/60 text-xs font-bold uppercase tracking-widest mb-1">당신은</p>
+              <p className="text-lg font-extrabold text-white leading-snug">{persona.mbtiIntro}</p>
+            </div>
+            {/* Top hashtag keywords */}
+            <div className="flex flex-wrap justify-center gap-2 mb-5">
+              {persona.keywords.map((kw,i)=>(
+                <span key={i} className="hashtag-chip" style={{animationDelay:`${i*120}ms`}}>
+                  <span className="opacity-60">✦</span>{kw}
+                </span>
+              ))}
+            </div>
+            <div className="text-6xl mb-3 text-center float-anim">{persona.emoji}</div>
+            <h2 className="text-2xl font-extrabold mb-1 text-center">{persona.name}</h2>
+            <p className="text-sm text-white/70 mb-5 text-center">{persona.subtitle}</p>
+            <p className="text-sm text-white/85 leading-relaxed mb-6 bg-white/10 rounded-2xl p-4">{persona.description}</p>
+            <div className="flex flex-wrap gap-2 mb-6">
+              {persona.traits.map((t,i)=><span key={i} className="stat-badge text-xs px-3 py-1.5 rounded-full font-semibold">{t}</span>)}
+            </div>
+            <div className="bg-white/10 rounded-2xl p-4 mb-4">
+              <p className="text-xs font-bold text-white/50 mb-3 uppercase tracking-widest">여행 성향 분석</p>
+              <StatBar label="활동성"   value={persona.stats.activity} />
+              <StatBar label="문화 탐구" value={persona.stats.culture} />
+              <StatBar label="휴식 지수" value={persona.stats.relaxation} />
+              <StatBar label="예산 효율" value={persona.stats.budget} />
+            </div>
+            <p className="text-xs text-white/40 font-medium text-center">{persona.hashtags}</p>
+          </div>
+        </div>
+      );
+    }
+
+    /* ═══════════════ DOWNLOAD ═══════════════ */
+    function DownloadSection({ cardRef }) {
+      const [loading, setLoading] = useState(false);
+      const [done, setDone]       = useState(false);
+      const capture = async () => {
+        if (!cardRef.current || loading) return;
+        setLoading(true);
+        try {
+          const canvas = await html2canvas(cardRef.current, { scale:3, useCORS:true, backgroundColor:null, logging:false });
+          const a = document.createElement("a");
+          a.href = canvas.toDataURL("image/png");
+          a.download = `여행페르소나_카드_${Date.now()}.png`;
+          a.click();
+          setDone(true); setTimeout(()=>setDone(false), 2500);
+        } catch(e) {
+          alert("캡처 오류. 다시 시도해주세요.");
+        } finally {
+          setLoading(false);
+        }
+      };
+      return (
+        <div className="mt-5 fade-in">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="h-px flex-1 bg-gray-200/80"></div>
+            <span className="text-xs font-bold text-gray-400 uppercase tracking-widest whitespace-nowrap">카드 저장</span>
+            <div className="h-px flex-1 bg-gray-200/80"></div>
+          </div>
+          <div className="glass-card rounded-2xl p-4">
+            <p className="text-xs text-gray-500 text-center mb-3 font-medium">📸 나의 페르소나 카드를 이미지로 저장하세요</p>
+            <button onClick={capture} disabled={loading} className="dl-btn w-full"
+              style={{ background:done?"linear-gradient(135deg,#10b981,#059669)":"linear-gradient(135deg,#6366f1,#8b5cf6)", color:"#fff", boxShadow:"0 4px 20px rgba(99,102,241,.3)" }}>
+              {loading ? (<><svg className="spin w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>캡처 중...</>)
+              : done ? (<><i className="fa-solid fa-check"></i> 저장 완료!</>)
+              : (<><i className="fa-solid fa-image"></i> PNG 이미지로 저장</>)}
+            </button>
+            <p className="text-center text-xs text-gray-300 mt-1.5">고해상도(3x) · html2canvas 적용</p>
+          </div>
+        </div>
+      );
+    }
+
+    /* ═══════════════ ITINERARY SECTION ═══════════════ */
+    function ItinerarySection({ itinerary, regionKey, locationText, transportAns, si, gun, personaKey, accentColor }) {
+      const [activeDay, setActiveDay] = useState(0);
+      const day = itinerary.days[activeDay];
+      const regionLabel = REGION_LABEL[regionKey] || locationText || "";
+      const transportIcons = { a:"🚌", b:"🚗", c:"🚲", d:"🚕" };
+      const transportLabels = { a:"대중교통 동선", b:"자차 드라이브 루트", c:"자전거 코스", d:"편의 이동 루트" };
+      const tIcon  = transportIcons[transportAns]  || "🗺️";
+      const tLabel = transportLabels[transportAns] || "맞춤 동선";
+      const activeTabBg = accentColor || "#6366f1";
+      const activeTabShadow = accentColor ? `0 4px 16px ${accentColor}40` : "0 4px 16px rgba(99,102,241,.25)";
+
+      return (
+        <div className="fade-in">
+          {/* Header */}
+          <div className="glass-card rounded-3xl p-5 mb-4 shadow-lg">
+            <div className="flex items-center gap-3 mb-3">
+              <span className="text-2xl">{tIcon}</span>
+              <div className="flex-1 min-w-0">
+                <h3 className="text-base font-extrabold text-gray-900">{itinerary.destination}</h3>
+                <p className="text-xs text-gray-400 mt-0.5">{itinerary.theme}</p>
+              </div>
+              <span className="text-xs font-bold text-indigo-500 bg-indigo-50 px-2 py-1 rounded-full flex-shrink-0">{tLabel}</span>
+            </div>
+            {/* Map deep-link tip */}
+            <div className="flex items-start gap-2 bg-indigo-50/70 rounded-2xl p-3 border border-indigo-100/60">
+              <i className="fa-solid fa-map-location-dot text-indigo-400 mt-0.5 flex-shrink-0" style={{fontSize:13}}></i>
+              <div className="text-xs text-indigo-700 font-medium leading-relaxed">
+                <span className="font-bold">📍 장소 딥링크:</span>{" "}
+                <span className="inline-flex items-center gap-1 bg-green-500 text-white px-1.5 py-0.5 rounded font-bold text-xs">
+                  <i className="fa-solid fa-map-location-dot" style={{fontSize:8}}></i>네이버
+                </span>{" "}·{" "}
+                <span className="inline-flex items-center gap-1 bg-yellow-400 text-yellow-900 px-1.5 py-0.5 rounded font-bold text-xs">
+                  <i className="fa-solid fa-map" style={{fontSize:8}}></i>카카오
+                </span>{" "}
+                버튼 클릭 시 지도 앱으로 즉시 연결
+                {(si || gun || regionLabel) && (
+                  <span className="block text-indigo-400 mt-0.5">
+                    📌 검색 지역: {[si, gun].filter(Boolean).join(' ') || regionLabel}
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Day tabs — 페르소나 액센트 색상 동기화 */}
+          <div className="flex gap-2 mb-4">
+            {itinerary.days.map((d,i)=>(
+              <button key={i} onClick={()=>setActiveDay(i)}
+                className={`flex-1 py-2.5 rounded-2xl text-xs font-bold transition-all duration-200 ${
+                  activeDay===i
+                    ? "text-white shadow-lg"
+                    : "bg-white/70 backdrop-blur-sm text-gray-500 border border-white/80 hover:border-indigo-200"
+                }`}
+                style={activeDay===i ? {background:activeTabBg, boxShadow:activeTabShadow} : {}}>
+                <span className="block text-xs opacity-60">Day</span>
+                <span>{i+1}</span>
+              </button>
+            ))}
+          </div>
+
+          {/* Schedule */}
+          <div className="glass-card rounded-3xl p-6 shadow-lg mb-4">
+            <div className="flex items-center gap-2 mb-5">
+              <span className="text-white text-xs font-bold px-3 py-1 rounded-full" style={{background:activeTabBg}}>Day {activeDay+1}</span>
+              <h4 className="text-sm font-extrabold text-gray-900">{day.title}</h4>
+            </div>
+            {day.schedule.map((item,i)=>{
+              const personaTip = personaKey ? getPersonaTip(personaKey, item) : null;
+              return (
+                <div key={i} className="timeline-item relative flex gap-4 mb-5">
+                  <div className="flex-shrink-0 w-10 h-10 bg-indigo-50 rounded-xl flex items-center justify-center text-lg z-10"
+                    style={{border:"2px solid rgba(99,102,241,0.1)"}}>{item.icon}</div>
+                  <div className="flex-1 pb-4 min-w-0">
+                    <div className="flex items-center gap-2 mb-1 flex-wrap">
+                      <span className="text-xs font-bold px-2 py-0.5 rounded-full text-white" style={{background:activeTabBg}}>{item.time}</span>
+                      {item.tip && (
+                        <span className="text-xs text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full flex items-center gap-1">
+                          <i className="fa-solid fa-lightbulb" style={{fontSize:9}}></i>{item.tip}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-sm font-bold text-gray-900 mb-1 leading-snug">{item.activity}</p>
+                    {/* 페르소나 맞춤 팁 */}
+                    {personaTip && (
+                      <div className="flex items-center gap-1 mb-1.5">
+                        <span className="text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1"
+                          style={{background:`${activeTabBg}18`, color:activeTabBg, border:`1px solid ${activeTabBg}30`}}>
+                          <i className="fa-solid fa-user-tag" style={{fontSize:8}}></i>{personaTip}
+                        </span>
+                      </div>
+                    )}
+                    {/* Place row with deeplinks — si, gun 정밀 전달 */}
+                    <PlaceRow place={item.place} si={si} gun={gun} />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      );
+    }
+
+    /* ═══════════════ DATA SOURCES ═══════════════ */
+    function DataSources() {
+      const sources = [
+        {icon:"📊",name:"한국관광 데이터랩",desc:"이동통신·신용카드 빅데이터 기반 관광통계 플랫폼",url:"https://datalab.visitkorea.or.kr",badge:"한국관광공사"},
+        {icon:"🗃️",name:"공공데이터포털 관광빅데이터 API",desc:"지자체별 방문자 수 통계 (이동통신 기반)",url:"https://www.data.go.kr/data/15101972/openapi.do",badge:"data.go.kr"},
+        {icon:"📈",name:"e-나라지표 국민여행 총량",desc:"국민여행조사 기반 여행 경험률·지출액·횟수",url:"https://www.index.go.kr/unity/potal/main/EachDtlPageDetail.do?idx_cd=1652",badge:"통계청"},
+        {icon:"🏛️",name:"KOSIS 국가통계포털",desc:"국내여행 경험률 70.2% (2025), 사회조사 기준",url:"https://kosis.kr/visual/nsportalStats/main.do",badge:"KOSIS"},
+      ];
+      return (
+        <div className="mt-8 fade-in">
+          <div className="flex items-center gap-2 mb-4">
+            <div className="h-px flex-1 bg-gray-200/80"></div>
+            <span className="text-xs font-bold text-gray-400 uppercase tracking-widest">데이터 출처</span>
+            <div className="h-px flex-1 bg-gray-200/80"></div>
+          </div>
+          <div className="space-y-2.5">
+            {sources.map((s,i)=>(
+              <a key={i} href={s.url} target="_blank" rel="noopener noreferrer"
+                className="flex items-start gap-3 p-3.5 rounded-2xl bg-white/60 backdrop-blur-sm border border-white/80 hover:border-indigo-200 hover:shadow-md transition-all duration-200 group">
+                <span className="text-xl flex-shrink-0 mt-0.5">{s.icon}</span>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 mb-0.5 flex-wrap">
+                    <p className="text-xs font-bold text-gray-800 group-hover:text-indigo-600 transition-colors">{s.name}</p>
+                    <span className="text-xs bg-indigo-50 text-indigo-400 px-2 py-0.5 rounded-full font-semibold flex-shrink-0">{s.badge}</span>
+                  </div>
+                  <p className="text-xs text-gray-400 leading-relaxed">{s.desc}</p>
+                </div>
+                <i className="fa-solid fa-arrow-up-right-from-square text-gray-300 group-hover:text-indigo-400 text-xs flex-shrink-0 mt-1"></i>
+              </a>
+            ))}
+          </div>
+          <p className="text-center text-xs text-gray-300 mt-4">본 서비스의 통계는 한국관광 데이터랩·KOSIS·e-나라지표 공식 자료 기반입니다.</p>
+        </div>
+      );
+    }
+
+    /* ═══════════════ PERSONA-REGION MATCH MESSAGE ═══════════════ */
+    function getPersonaRegionMessage(personaKey, locationText, gun, theme, transportAns, avoidAns) {
+      const isCarUser     = transportAns === "b";
+      const isCrowdAvoider= avoidAns === "a" || avoidAns === "d";
+      const isBudget      = avoidAns === "b";
+      const loc = gun || locationText || "이 지역";
+      const messages = {
+        healing_seeker: isCrowdAvoider
+          ? `사람 많은 곳을 피하고 싶은 당신, 이번엔 인적 드문 ${loc}의 조용한 자연 속에서 완전한 쉼을 찾아보세요.`
+          : `느리게, 깊게 여행하고 싶은 당신에게 ${loc}의 한적한 분위기는 완벽한 힐링 공간이에요.`,
+        thorough_explorer: isCarUser
+          ? `자차를 선택한 당신! ${loc}에서 액티비티하고 근처 카페 투어까지 완벽하게 짜봤어요.`
+          : `꼼꼼하게 계획하는 당신에게 ${loc}의 다양한 볼거리는 알찬 하루를 보장해요.`,
+        romantic_gourmet: `감성과 미식을 사랑하는 당신, ${loc}의 로컬 골목 맛집과 분위기가 완벽하게 어울려요. 한 끼가 하나의 여행이 될 거예요.`,
+        culture_hunter: `역사와 문화를 사랑하는 당신에게 ${loc}은 발걸음마다 이야기가 담긴 살아있는 박물관이에요.`,
+        social_butterfly: `트렌드를 읽는 당신, ${loc}의 핫플과 감성 스팟을 SNS에 올리기 딱 좋은 공간들로 가득해요!`,
+        smart_budget: isBudget
+          ? `비싼 물가를 피하고 싶은 당신! ${loc}에서 가성비 넘치는 숨겨진 맛집과 무료 명소를 짜봤어요.`
+          : `스마트하게 여행하는 당신! ${loc}에서 적은 비용으로 최고의 경험을 뽑아내는 일정을 구성했어요.`,
+      };
+      return messages[personaKey] || `${loc}에서 당신만의 특별한 여행이 시작됩니다.`;
+    }
+
+    function getTransportTip(transportAns) {
+      const tips = {
+        a: "🚌 대중교통 이용 시 교통패스(레일패스, 1일권)를 활용하면 비용을 크게 줄일 수 있어요.",
+        b: "🚗 자차 이용 시 네이버지도 → 경유지 추가 기능으로 최적 드라이브 루트를 미리 설정하세요.",
+        c: "🚲 자전거·킥보드 이용 시 카카오T바이크, 씽씽 앱을 미리 설치해두면 편해요.",
+        d: "🚕 카카오T·티맵 택시 앱을 미리 설정하고 대략 이동비를 계산해두세요.",
+      };
+      return tips[transportAns] || "";
+    }
+
+    /* ═══════════════ RESULT SCREEN ═══════════════ */
+    function ResultScreen({ answers, onRestart }) {
+      const persona  = useMemo(()=>determinePersona(answers),[answers]);
+      const location = answers[0];
+      const locationText = location?.text || "";
+      const gun = location?.gun || "";
+      const si  = location?.si || "";
+      const theme = location?.theme || "";
+      const transportAns = answers[3]; // Q4 = transport
+      const durationAns  = answers[4]; // Q5 = duration
+      const avoidAns = answers[6];     // Q7 = avoid
+      const cardRef  = useRef(null);
+
+      const durationLabel = { a:"당일치기", b:"1박 2일", c:"2박 3일", d:"3박 이상" };
+      const durationText = durationLabel[durationAns] || "2박 3일";
+
+      // ── 실시간 기상청 생활기상지수 (선택된 시·군·구 기반) ──
+      const [weather, setWeather] = useState(FALLBACK_WEATHER);
+      const [weatherLoading, setWeatherLoading] = useState(true);
+      useEffect(() => {
+        let cancelled = false;
+        setWeatherLoading(true);
+        if (gun || si) {
+          fetchWeatherIndex(gun, si).then(data => {
+            if (!cancelled) { setWeather(data); setWeatherLoading(false); }
+          });
+        } else {
+          setWeather(FALLBACK_WEATHER);
+          setWeatherLoading(false);
+        }
+        return () => { cancelled = true; };
+      }, [gun, si]);
+
+      // Itinerary: 지역 데이터가 있으면 즉시 사용, 없으면 Gemini Edge Function으로 생성
+      const [itinerary, setItinerary] = useState(null);
+      const [isGenerating, setIsGenerating] = useState(true);
+
+      useEffect(() => {
+        let cancelled = false;
+        async function loadItinerary() {
+          setIsGenerating(true);
+          try {
+            const rk = location?.si ? getRegionKey(location.si, location.gun) : null;
+            const regionData = rk ? REGION_ITINERARIES[rk] : null;
+
+            if (rk && regionData) {
+              // 1) 기존 지역 데이터가 있을 경우 그대로 사용
+              const built = buildItinerary(location.si, location.gun, persona.key, durationAns);
+              if (!cancelled) setItinerary(built);
+            } else {
+              // 2) 데이터가 없으면 Gemini Edge Function 호출
+              const resp = await fetch(`${window.__SUPABASE_URL__}/functions/v1/generate-itinerary`, {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  "Authorization": `Bearer ${window.__SUPABASE_ANON__}`,
+                  "apikey": window.__SUPABASE_ANON__,
+                },
+                body: JSON.stringify({ si, gun, persona, durationAns, transportAns }),
+              });
+              if (!resp.ok) throw new Error(`Edge function ${resp.status}`);
+              const data = await resp.json();
+              if (!cancelled) setItinerary(data.itinerary);
+            }
+          } catch (err) {
+            console.error("일정 생성 오류:", err);
+            // 폴백: generic 일정
+            const naturePref = ['healing_seeker','thorough_explorer'];
+            const useNature = naturePref.includes(persona.key);
+            const regionKey = getRegionKey(location?.si, location?.gun);
+            const fallback = applyPlacePatch(
+              trimItinerary(
+                JSON.parse(JSON.stringify(useNature ? REGION_ITINERARIES.generic_nature : REGION_ITINERARIES.generic_urban)),
+                durationAns
+              ),
+              regionKey
+            );
+            if (locationText) fallback.destination = `${locationText} 맞춤 여행 (기본 코스)`;
+            if (!cancelled) setItinerary(fallback);
+          } finally {
+            if (!cancelled) setIsGenerating(false);
+          }
+        }
+        loadItinerary();
+        return () => { cancelled = true; };
+      }, [location, persona, durationAns, transportAns, gun, si, locationText]);
+
+      const regionKey = location?.si ? getRegionKey(location.si, location.gun) : "seoul";
+      const regionMatchMsg = getPersonaRegionMessage(persona.key, locationText, gun, theme, transportAns, avoidAns);
+      const transportTip   = getTransportTip(transportAns);
+
+      useEffect(()=>{ setBg(persona.moodBg); },[persona]);
+
+      // 로딩 화면
+      if (isGenerating || !itinerary) {
+        return (
+          <div className="fade-in flex flex-col items-center justify-center min-h-[60vh]">
+            <div className="text-5xl mb-6 spin-slow">🪄</div>
+            <h2 className="text-xl font-extrabold text-gray-900 mb-2">AI가 일정을 짜고 있어요</h2>
+            <p className="text-sm text-gray-500 text-center">
+              선택하신 {locationText || "지역"}의<br/>숨은 명소들을 찾고 있습니다...
+            </p>
+          </div>
+        );
+      }
+
+      return (
+        <div className="fade-in">
+          {/* Top keywords banner */}
+          <div className="text-center mb-5 px-2">
+            <div className="flex items-center justify-center flex-wrap gap-2 mb-4">
+              <div className="inline-flex items-center gap-2 bg-green-50/80 backdrop-blur-sm text-green-600 text-xs font-bold px-4 py-1.5 rounded-full">
+                <i className="fa-solid fa-sparkles"></i> 분석 완료
+              </div>
+              {/* Weather Chip — 기상청 생활기상지수 V4 (실시간) */}
+              <div className="inline-flex items-center gap-2 bg-white/80 backdrop-blur-sm text-gray-700 text-xs font-bold px-3 py-1.5 rounded-full border border-gray-200/70 shadow-sm" title={weather.source === 'live' ? '실시간 기상청 데이터' : weather.source === 'partial' ? '일부 실시간 데이터' : '기본값(폴백)'}>
+                {weatherLoading ? (
+                  <span className="text-gray-400">날씨 조회중…</span>
+                ) : (
+                  <>
+                    <span title="자외선 지수">☀️ {weather.uv}</span>
+                    <span className="text-gray-300">·</span>
+                    <span title="대기정체 지수">💨 {weather.airDiffusion}</span>
+                    <span className="text-gray-300">·</span>
+                    <span title="체감온도(°C)">🌡 {weather.sensibleTemp}°</span>
+                    {weather.source === 'live' && <span className="w-1.5 h-1.5 rounded-full bg-green-500" title="실시간"></span>}
+                    {weather.source === 'partial' && <span className="w-1.5 h-1.5 rounded-full bg-yellow-400 inline-block flex-shrink-0" title="일부 실시간 데이터"></span>}
+                    {weather.source === 'fallback' && <span className="text-gray-300 text-xs" title="기본값">📡 기본값</span>}
+                  </>
+                )}
+              </div>
+            </div>
+            <div className={`${persona.cardClass} rounded-2xl p-5 mb-4 relative overflow-hidden`}>
+              <div className="absolute inset-0 opacity-20" style={{background:"radial-gradient(circle at 30% 50%,rgba(255,255,255,.4) 0%,transparent 70%)"}} />
+              <p className="text-white/60 text-xs font-bold uppercase tracking-widest mb-3 relative z-10">✈️ 나의 여행 MBTI</p>
+              <div className="flex flex-wrap justify-center gap-2 relative z-10">
+                {persona.keywords.map((kw,i)=>(
+                  <span key={i} className="hashtag-chip text-sm px-5 py-2" style={{animationDelay:`${i*150}ms`}}>
+                    <span className="opacity-60">✦</span>{kw}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <h1 className="text-2xl font-extrabold text-gray-900 mb-1">나의 여행 페르소나</h1>
+            <p className="text-sm text-gray-500">답변을 기반으로 최적의 여행 스타일을 분석했어요</p>
+            {locationText && (
+              <div className="flex justify-center mt-2">
+                <span className="region-badge"><i className="fa-solid fa-location-dot"></i>{locationText}</span>
+              </div>
+            )}
+          </div>
+
+          {/* Persona Card */}
+          <PersonaCard persona={persona} location={locationText} cardRef={cardRef} />
+
+          {/* Weather-based 페르소나 맞춤 조언 (getPersonaTip과 독립) */}
+          {(() => {
+            const advice = weatherLoading ? null : getWeatherAdvice(persona.key, weather);
+            if (!advice) return null;
+            return (
+              <div className="mt-5 fade-in rounded-2xl p-5 border-2 border-sky-200/70 bg-gradient-to-br from-sky-50/90 to-cyan-50/80 shadow-md">
+                <div className="flex items-start gap-3">
+                  <span className="text-3xl flex-shrink-0">{advice.icon}</span>
+                  <div className="flex-1">
+                    <p className="text-xs font-bold text-sky-600 mb-1 uppercase tracking-wide">오늘의 날씨 맞춤 조언</p>
+                    <p className="text-sm text-gray-800 leading-relaxed font-semibold">{advice.text}</p>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+
+          {/* Region–Persona Connection */}
+          {locationText && (
+            <div className="mt-5 fade-in glass-card rounded-2xl p-5 border border-indigo-100/60 shadow-sm">
+              <div className="flex items-start gap-3">
+                <span className="text-2xl flex-shrink-0">💡</span>
+                <div>
+                  <p className="text-xs font-bold text-indigo-500 mb-1 uppercase tracking-wide">지역 추천 이유</p>
+                  <p className="text-sm text-gray-700 leading-relaxed font-medium">{regionMatchMsg}</p>
+                </div>
+              </div>
+              {transportTip && (
+                <div className="mt-3 bg-amber-50/80 rounded-xl px-4 py-2.5 border border-amber-100">
+                  <p className="text-xs text-amber-700 font-semibold leading-relaxed">{transportTip}</p>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Download */}
+          <DownloadSection cardRef={cardRef} />
+
+          {/* Itinerary divider */}
+          <div className="my-7">
+            <div className="flex items-center gap-3 mb-3">
+              <div className="h-px flex-1 bg-gradient-to-r from-transparent to-indigo-200/60"></div>
+              <span className="text-xs font-bold text-indigo-400 bg-indigo-50/80 backdrop-blur-sm px-3 py-1 rounded-full whitespace-nowrap">
+                ✈️ {locationText || "맞춤"} 여행 일정
+              </span>
+              <div className="h-px flex-1 bg-gradient-to-l from-transparent to-indigo-200/60"></div>
+            </div>
+            {locationText && (
+              <div className="flex items-center gap-2 bg-gradient-to-r from-indigo-50/80 to-purple-50/60 rounded-2xl px-4 py-3 border border-indigo-100/60">
+                <span className="text-base">📍</span>
+                <div>
+                  <p className="text-xs font-bold text-indigo-700">{locationText} 맞춤 {durationText} 여행 코스</p>
+                  <p className="text-xs text-indigo-400 mt-0.5">선택하신 지역 특성에 맞는 최적 일정을 구성했어요</p>
+                </div>
+                <span className="ml-auto text-xs font-bold text-indigo-300 bg-white/60 px-2 py-1 rounded-full">{durationText}</span>
+              </div>
+            )}
+          </div>
+
+          {/* Itinerary with deeplinks */}
+          <ItinerarySection
+            itinerary={itinerary}
+            regionKey={regionKey}
+            locationText={locationText}
+            transportAns={transportAns}
+            si={location?.si || ""}
+            gun={location?.gun || ""}
+            personaKey={persona.key}
+            accentColor={persona.accentColor}
+          />
+
+          {/* Data Sources */}
+          <DataSources />
+
+          {/* Restart — 페르소나 테마 색상 동기화 */}
+          <button onClick={onRestart}
+            className="w-full mt-8 py-4 rounded-2xl text-white font-bold text-sm shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl active:translate-y-0"
+            style={{background: persona.btnGradient || "linear-gradient(135deg,#6366f1,#8b5cf6)", boxShadow:`0 4px 20px ${persona.accentColor || "#6366f1"}55`}}>
+            <i className="fa-solid fa-rotate-left mr-2"></i>다시 테스트하기
+          </button>
+          <p className="text-center text-xs text-gray-400 mt-3 pb-10">총 6가지 여행 MBTI 유형 중 분석됨</p>
+        </div>
+      );
+    }
+
+    /* ═══════════════ LANDING ═══════════════ */
+    function LandingScreen({ onStart }) {
+      useEffect(()=>{ setBg(MOOD_COLORS["default"].bg); },[]);
+      const stats = [
+        {num:"6가지",label:"여행 MBTI",sub:"나만의 유형 분석"},
+        {num:"21개",label:"전국 여행지",sub:"시군구 맞춤"},
+        {num:"2박3일",label:"맞춤 일정",sub:"지도 연동"},
+      ];
+      return (
+        <div className="fade-in text-center">
+          <div className="relative mb-8 pt-4">
+            <div className="text-7xl mb-4 float-anim">✈️</div>
+            <h1 className="text-3xl font-extrabold text-gray-900 leading-tight mb-3">
+              나의 여행<br/>
+              <span className="bg-gradient-to-r from-indigo-500 to-purple-500 bg-clip-text text-transparent">MBTI</span>를 찾아요
+            </h1>
+            <p className="text-sm text-gray-500 leading-relaxed max-w-xs mx-auto">
+              지역 선택 또는 테마 아이콘으로 여행지를 고르고<br/>
+              7가지 질문으로 당신만의 여행 스타일을 분석해<br/>
+              <strong>교통수단에 맞는 최적 동선</strong>까지 추천해드려요
+            </p>
+          </div>
+          <div className="grid grid-cols-3 gap-3 mb-8">
+            {stats.map((s,i)=>(
+              <div key={i} className="glass-card rounded-2xl p-4 shadow-sm">
+                <div className="text-lg font-extrabold text-indigo-500 mb-1">{s.num}</div>
+                <div className="text-xs font-bold text-gray-700 mb-0.5">{s.label}</div>
+                <div className="text-xs text-gray-400">{s.sub}</div>
+              </div>
+            ))}
+          </div>
+          {/* Feature pills */}
+          <div className="flex flex-wrap justify-center gap-2 mb-6">
+            {["🧭 테마 아이콘 선택","🗺️ 지역 직접 선택","📍 네이버 지도","🗾 카카오맵","🚗 자차 동선","🚌 대중교통","🌿 힐링","🦋 소셜 핫플","💡 가성비"].map((f,i)=>(
+              <span key={i} className="text-xs glass-card text-gray-600 font-semibold px-3 py-1.5 rounded-full shadow-sm">{f}</span>
+            ))}
+          </div>
+          {/* MBTI teaser */}
+          <div className="glass-card rounded-2xl p-4 mb-6 text-left border border-indigo-100/60">
+            <p className="text-xs font-bold text-indigo-500 mb-3 uppercase tracking-widest text-center">여행 MBTI 미리보기</p>
+            <div className="space-y-2.5">
+              <div className="flex items-start gap-2">
+                <span className="text-base flex-shrink-0">🌿</span>
+                <div>
+                  <p className="text-xs font-bold text-gray-700">[조용한 숲속의 사색가]</p>
+                  <p className="text-xs text-gray-500 leading-relaxed">사람 많은 곳을 피하고 싶은 당신, 인적 드문 담양 대나무 숲 어때요?</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-2">
+                <span className="text-base flex-shrink-0">🧭</span>
+                <div>
+                  <p className="text-xs font-bold text-gray-700">[갓생 사는 액티비티 마스터]</p>
+                  <p className="text-xs text-gray-500 leading-relaxed">자차를 선택한 당신! 단양에서 패러글라이딩하고 근처 카페 투어까지!</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <button onClick={onStart}
+            className="w-full py-4 rounded-2xl text-white font-extrabold text-base shadow-xl transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl active:translate-y-0"
+            style={{background:"linear-gradient(135deg,#6366f1,#8b5cf6)",boxShadow:"0 8px 30px rgba(99,102,241,.35)"}}>
+            여행 MBTI 찾기 →
+          </button>
+          <p className="text-xs text-gray-400 mt-3">약 2분 소요 · 지역+테마 포함 7개 질문</p>
+          <div className="mt-6 flex items-center justify-center gap-2 text-xs text-gray-400">
+            <i className="fa-solid fa-database"></i>
+            한국관광 데이터랩·KOSIS·e-나라지표 기반
+          </div>
+        </div>
+      );
+    }
+
+    /* ═══════════════ APP ═══════════════ */
+    function App() {
+      const [screen, setScreen]   = useState("landing");
+      const [qIndex, setQIndex]   = useState(0);
+      const [answers, setAnswers] = useState(Array(TOTAL_Q).fill(null));
+
+      const handleMoodBg = useCallback((qIdx, optId) => {
+        const q = BASE_QUESTIONS[qIdx];
+        if (q.type === "choice") {
+          const choiceNum = q.id - 1;
+          const mood = MOOD_COLORS[`${choiceNum}-${optId}`] || MOOD_COLORS["default"];
+          setBg(mood.bg);
+        }
+      }, []);
+
+      const advance = useCallback((idx) => {
+        setTimeout(() => {
+          if (idx < TOTAL_Q - 1) setQIndex(idx + 1);
+          else setScreen("result");
+        }, 320);
+      }, []);
+
+      const handleChoiceAnswer = useCallback((idx, optId) => {
+        setAnswers(prev => { const na = [...prev]; na[idx] = optId; return na; });
+        handleMoodBg(idx, optId);
+        setTimeout(() => advance(idx), 420);
+      }, [handleMoodBg, advance]);
+
+      const handleLocationAnswer = useCallback((locObj, autoAdvance = false) => {
+        setAnswers(prev => { const na = [...prev]; na[0] = locObj; return na; });
+        if (autoAdvance) setTimeout(() => advance(0), 420);
+      }, [advance]);
+
+      const handleRestart = () => {
+        setAnswers(Array(TOTAL_Q).fill(null));
+        setQIndex(0); setScreen("landing");
+        setBg(MOOD_COLORS["default"].bg);
+      };
+
+      const currentQ = BASE_QUESTIONS[qIndex];
+
+      return (
+        <div className="min-h-screen flex items-start justify-center py-6 px-4">
+          <div className="w-full max-w-md">
+            {/* Top bar */}
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <span className="text-xl">✈️</span>
+                <span className="text-sm font-extrabold text-gray-800">여행 페르소나</span>
+              </div>
+              {screen === "quiz" && (
+                <button onClick={handleRestart}
+                  className="glass-card text-xs text-gray-500 hover:text-gray-700 flex items-center gap-1.5 transition-colors px-3 py-1.5 rounded-full">
+                  <i className="fa-solid fa-xmark"></i> 처음으로
+                </button>
+              )}
+            </div>
+
+            {screen === "landing" && <LandingScreen onStart={()=>{ setBg(MOOD_COLORS["default"].bg); setScreen("quiz"); }} />}
+
+            {screen === "quiz" && (
+              <>
+                <ProgressBar current={qIndex} total={TOTAL_Q} />
+                <div className="mt-4" key={qIndex}>
+                  {currentQ.type === "location_branch" && (
+                    <>
+                      <LocationQuestion
+                        answer={answers[0]}
+                        onAnswer={handleLocationAnswer}
+                        onAdvance={() => advance(0)}
+                      />
+                      {answers[0]?.text && answers[0]?.mode === "region" && (
+                        <button onClick={()=>advance(0)}
+                          className="w-full py-4 rounded-2xl text-white font-bold text-sm mt-2 transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 bounce-in"
+                          style={{background:"linear-gradient(135deg,#6366f1,#8b5cf6)",boxShadow:"0 4px 20px rgba(99,102,241,.35)"}}>
+                          다음 질문으로 <i className="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                      )}
+                    </>
+                  )}
+                  {currentQ.type === "choice" && (
+                    <ChoiceQuestion question={currentQ} qIndex={qIndex}
+                      onAnswer={handleChoiceAnswer} answers={answers} />
+                  )}
+                </div>
+                {qIndex > 0 && (
+                  <button onClick={()=>setQIndex(qIndex-1)}
+                    className="w-full text-center text-xs text-gray-400 hover:text-gray-600 mt-3 py-2 transition-colors flex items-center justify-center gap-1">
+                    <i className="fa-solid fa-chevron-left"></i> 이전 질문
+                  </button>
+                )}
+              </>
+            )}
+
+            {screen === "result" && <ResultScreen answers={answers} onRestart={handleRestart} />}
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
